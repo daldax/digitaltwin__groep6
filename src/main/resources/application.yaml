@@ -1,0 +1,3 @@
+spring:
+  application:
+    name: digitaltwin_test2
