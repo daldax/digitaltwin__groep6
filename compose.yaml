@@ -1,6 +1,8 @@
 services:
   spring-boot:
-    build: docker/spring-boot/Dockerfile
+    build:
+      dockerfile: docker/spring-boot/Dockerfile
+      context: .
     environment:
       DATASOURCE_URL: ${DATASOURCE_URL}
       DATASOURCE_USERNAME: ${DATASOURCE_USERNAME}
