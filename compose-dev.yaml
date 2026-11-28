@@ -1,0 +1,5 @@
+services:
+  mariadb:
+    extends:
+      file: compose.yaml
+      service: mariadb

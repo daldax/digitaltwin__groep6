@@ -1,4 +1,4 @@
-docker/.env
+.env
 
 HELP.md
 target/
