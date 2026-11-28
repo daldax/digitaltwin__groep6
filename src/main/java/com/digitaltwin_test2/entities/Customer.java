@@ -1,18 +1,16 @@
 package com.digitaltwin_test2.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name="customer")
 public class Customer {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column()
-    private String name;
+    @Column(nullable = false)
+    private String message;
 
     public void setId(Long id) {
         this.id = id;
@@ -22,4 +20,11 @@ public class Customer {
         return id;
     }
 
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
 }
