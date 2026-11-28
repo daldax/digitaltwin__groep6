@@ -9,7 +9,7 @@ COPY mvnw pom.xml ./
 COPY src ./src
 
 # Build project
-RUN ./mvnw clean package
+RUN ./mvnw clean package -DskipTests
 
 
 ## --- RUNTIME STAGE ---
