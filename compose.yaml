@@ -2,9 +2,9 @@ services:
   spring-boot:
     build: docker/spring-boot/Dockerfile
     environment:
-      DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE}
-      DATASOURCE_USERNAME: ${MARIADB_USER}
-      DATASOURCE_PASSWORD: ${MARIADB_PASSWORD}
+      DATASOURCE_URL: ${DATASOURCE_URL}
+      DATASOURCE_USERNAME: ${DATASOURCE_USERNAME}
+      DATASOURCE_PASSWORD: ${DATASOURCE_PASSWORD}
     ports:
       - 8080:8080
     depends_on:
