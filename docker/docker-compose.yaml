@@ -1,0 +1,27 @@
+services:
+  spring-boot:
+    build:
+      dockerfile: docker/spring-boot/Dockerfile
+      context: ../
+    environment:
+      DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE}
+      DATASOURCE_USERNAME: ${MARIADB_USER}
+      DATASOURCE_PASSWORD: ${MARIADB_PASSWORD}
+    ports:
+      - 8080:8080
+    depends_on:
+      - mariadb
+
+  mariadb:
+    image: mariadb:12.3 # LTS
+    environment:
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+    ports:
+      - 3306:3306
+    volumes:
+      - ./mariadb/data:/var/lib/mysql
+
+
+

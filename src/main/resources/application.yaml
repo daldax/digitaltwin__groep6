@@ -1,3 +1,11 @@
 spring:
   application:
     name: digitaltwin_test2
+    datasource:
+      url: ${DATASOURCE_URL}
+      username: ${DATASOURCE_USERNAME}
+      password: ${DATASOURCE_PASSWORD}
+
+  jpa:
+    hibrenate:
+      Show-sql: on # Show all executed SQL queries for development purposes
