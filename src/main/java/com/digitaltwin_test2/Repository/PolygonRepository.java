@@ -1,0 +1,10 @@
+package com.digitaltwin_test2.Repository;
+
+import com.digitaltwin_test2.Objects.PolygonEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.*;
+
+@Repository
+public interface PolygonRepository
+        extends JpaRepository<PolygonEntity, Long> {
+}

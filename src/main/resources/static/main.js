@@ -102,23 +102,27 @@ function createPoint(worldPosition) {
 
 let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hiervoor maakt.
 
-function drawShape(positionData) {
+function drawShape(positionData, isTerminate) {
     let shape;
+
+    const type = window.selectedObjectType;
+    const color = getColorByType(type);
+
     if (drawingMode === "line") {
+
         shape = viewer.entities.add({
             polyline: {
                 positions: positionData,
                 clampToGround: true,
                 width: 3,
+                material: color
             },
         });
     } else if (drawingMode === "polygon") {
         shape = viewer.entities.add({
             polygon: {
                 hierarchy: positionData,
-                material: new Cesium.ColorMaterialProperty(
-                    Cesium.Color.RED.withAlpha(0.7),
-                ),
+                material: color.withAlpha(0.7),
             },
         });
     }
@@ -126,6 +130,9 @@ function drawShape(positionData) {
 }
 
 function setupInputActions() {
+
+    console.log("SETTING UP INPUT ACTIONS");
+
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
         Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
@@ -145,10 +152,15 @@ function setupInputActions() {
     handler.setInputAction(function (event) {
         // We use `viewer.scene.globe.pick here instead of `viewer.camera.pickEllipsoid` so that
         // we get the correct point when mousing over terrain.
+
         const ray = viewer.camera.getPickRay(event.position);
         const earthPosition = viewer.scene.globe.pick(ray, viewer.scene);
         // `earthPosition` will be undefined if our mouse is not over the globe.
+
+
         if (Cesium.defined(earthPosition)) {
+
+
             if (activeShapePoints.length === 0) {
                 floatingPoint = createPoint(earthPosition);
                 activeShapePoints.push(earthPosition);
@@ -158,7 +170,7 @@ function setupInputActions() {
                     }
                     return activeShapePoints;
                 }, false);
-                activeShape = drawShape(dynamicPositions);
+                activeShape = drawShape(dynamicPositions, false);
             }
             activeShapePoints.push(earthPosition);
             createPoint(earthPosition);
@@ -172,7 +184,6 @@ function setupInputActions() {
             const entity = viewer.entities.getById(pickedObject.id.id);
             // entity.polygon.material.color = Cesium.Color.YELLOW;
             create3DObject(entity, 20);
-            console.log(entity);
             // Optionally, highlight the polygon or show any other UI feedback
         }
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK, Cesium.KeyboardEventModifier.CTRL);
@@ -192,7 +203,7 @@ function setupInputActions() {
     // Redraw the shape so it's not dynamic and remove the dynamic shape.
     function terminateShape() {
         activeShapePoints.pop();
-        drawShape(activeShapePoints);
+        drawShape(activeShapePoints, true);
         viewer.entities.remove(floatingPoint);
         viewer.entities.remove(activeShape);
         floatingPoint = undefined;
@@ -229,6 +240,34 @@ function latlonFromXY(xMeters, yMeters) {
     return { lat: newLat, lon: newLon };
 }
 
+
+//gets the color based on type
+function getColorByType(type) {
+    console.log("hier", type)
+    switch (type) {
+        case "Vrijstaand huis":
+        case "Rijtjeswoning":
+        case "Appartement":
+            return Cesium.Color.RED;
+
+        case "Bedrijfsgebouw":
+            return Cesium.Color.BLUE;
+
+        case "Park/groen":
+            return Cesium.Color.GREEN;
+
+        case "Wegen":
+            return Cesium.Color.GRAY;
+
+        case "Parkeerplaatsen":
+        case "Parkeerplaatsen overdekt":
+            return Cesium.Color.YELLOW;
+
+        default:
+            return Cesium.Color.WHITE;
+    }
+}
+
 var _box = 1;
 
 //Color kan ook een pad zijn naar een afbeelding
@@ -241,7 +280,10 @@ function createBox(x, y, width, depth, height, rotation, color) {
     return createBoxLatLon(cords, width, depth, height, rotation, color);
 }
 
+
 function createBoxLatLon(cords, width, depth, height, rotation, color) {
+    console.log(color)
+
     return viewer.entities.add({
         name: "Box_" + _box++,
         position: Cesium.Cartesian3.fromDegrees(cords.lat, cords.lon, height / 2.0),
