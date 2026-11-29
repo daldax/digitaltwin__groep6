@@ -12,7 +12,7 @@ COPY src ./src
 RUN ./mvnw clean package -DskipTests
 
 
-## --- RUNTIME STAGE ---
+# --- RUNTIME STAGE ---
 FROM bellsoft/liberica-openjre-alpine-musl:25
 
 WORKDIR /app
