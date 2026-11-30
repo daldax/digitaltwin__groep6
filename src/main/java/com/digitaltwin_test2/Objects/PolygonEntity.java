@@ -3,6 +3,9 @@ package com.digitaltwin_test2.Objects;
 import jakarta.persistence.*;
 import java.util.List;
 
+// this is the polygon object that gets saved in the database.
+// No clue why its says polygons cannot be resolved in the table name, but it works.
+
 @Entity
 @Table(name = "polygons")
 public class PolygonEntity {
@@ -11,8 +14,16 @@ public class PolygonEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ElementCollection
-    private List<Integer> points;
+    @Column(nullable = false)
+    private List<Double> points;
+
+    @Column(nullable = false)
+    private double height;
+
+    @Column(nullable = false)
+    private String type;
+
+    // getters and setters
 
     public String getType() {
         return type;
@@ -30,17 +41,13 @@ public class PolygonEntity {
         this.height = height;
     }
 
-    public List<Integer> getPoints() {
+    public List<Double> getPoints() {
         return points;
     }
 
-    public void setPoints(List<Integer> points) {
+    public void setPoints(List<Double> points) {
         this.points = points;
     }
-
-    private double height;
-
-    private String type;
 
     public Long getId() {
         return id;

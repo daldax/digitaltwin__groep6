@@ -7,6 +7,7 @@ import org.springframework.stereotype.*;
 @Component
 public class PolygonMapper {
 
+    //Used in combo with the DTO. this is for the individual variables
     public PolygonEntity toEntity(PolygonDTO dto) {
 
         PolygonEntity polygon = new PolygonEntity();

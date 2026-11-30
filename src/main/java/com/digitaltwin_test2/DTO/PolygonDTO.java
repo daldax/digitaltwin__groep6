@@ -2,9 +2,10 @@ package com.digitaltwin_test2.DTO;
 
 import java.util.List;
 
+//Used for data transfer from frontend to backend
 public class PolygonDTO {
 
-    private List<Integer> points;
+    private List<Double> points;
 
     private double height;
 
@@ -26,11 +27,11 @@ public class PolygonDTO {
 
     private String type;
 
-    public List<Integer> getPoints() {
+    public List<Double> getPoints() {
         return points;
     }
 
-    public void setPoints(List<Integer> points) {
+    public void setPoints(List<Double> points) {
         this.points = points;
     }
 }

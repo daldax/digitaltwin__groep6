@@ -7,6 +7,7 @@ window.selectedObjectType = null;
 //gets all selectable buttons
 const buttons = document.querySelectorAll(".pickable");
 
+// responsible for the polygon type picker. uses the id to see what is selected
 function selectButton(id) {
     buttons.forEach(button => {
         button.classList.remove("selected");
