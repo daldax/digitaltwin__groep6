@@ -5,7 +5,7 @@ services:
       dockerfile: docker/vite-dev-server/Dockerfile
       context: ./frontend
     volumes:
-      - ../:/app # Pass all files to vite
+      - ./frontend:/app # Pass all files to vite
       - /app/node_modules # This creates an anonymous volume of the node_modules (JavaScript dependencies). This keeps it from getting overwritten by the bind-mount above.
     ports:
       - 5173:5173
