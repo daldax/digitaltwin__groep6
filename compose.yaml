@@ -4,7 +4,7 @@ services:
   spring-boot:
     build:
       dockerfile: docker/spring-boot/Dockerfile
-      context: ..
+      context: ./backend
     container_name: spring-boot
     environment:
       DATASOURCE_URL: ${DATASOURCE_URL}
@@ -26,7 +26,7 @@ services:
     ports:
       - 3306:3306
     volumes:
-      - ./mariadb/data:/var/lib/mysql
+      - ./backend/docker/mariadb/data:/var/lib/mysql
 
   # TODO: Ollama service
 
