@@ -4,6 +4,7 @@ services:
     build:
       dockerfile: docker/vite-dev-server/Dockerfile
       context: ../
+    env_file: .env.dev
     volumes:
       - ../:/app # Pass all files to vite
       - /app/node_modules # This creates an anonymous volume of the node_modules (JavaScript dependencies). This keeps it from getting overwritten by the bind-mount above.
@@ -14,3 +15,4 @@ services:
     extends:
       file: compose.yaml
       service: mariadb
+    env_file: .env.dev
