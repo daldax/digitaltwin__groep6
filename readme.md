@@ -18,7 +18,7 @@ Here is list of all services and how to access them on the host-machine while de
 
 **Spring Boot**
 <br> Adress: [localhost:8080](http://localhost:8080)
-<br> How to access: through the proxy set in the `vite.config.js` file. This means you can access it directly inside JavaScript code by using: `/api/[url mapped inside Spring Boot]`. 
+<br> How to access: Inside JavaScript code: through the proxy set in the `vite.config.js` file. This means you can access it directly inside JavaScript code by using: `/api/[url mapped inside Spring Boot]`. <br>When you want to test end-points you could use something like [postman](https://www.postman.com/product/api-client/). Then you would just use the given address above.
 
 **MariaDB**
 <br> Adress: [localhost:3306](http://localhost:3306)

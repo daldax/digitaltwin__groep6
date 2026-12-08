@@ -9,10 +9,29 @@ var viewer;
 
 function setup() {
 
+    const connectionTitle = document.getElementById("connection-title");
+    const connectionMessage = document.getElementById("connection-message");
+    const connectionIndicator = document.getElementById("connection-indicator");
+
     fetch("/api/customer/add", { method: "POST" })
-        .then(response => response.text())
-        .then(response => console.log(response))
-        .catch(error => console.error(error));
+        .then(async response => {
+            const responseText = await response.text();
+            console.log(responseText);
+            if (!response.ok) {
+                throw new Error(`Spring responded with HTTP ${response.status}`);
+            }
+        })
+        .then(() => {
+            connectionTitle.textContent = "Spring connection: SUCCESS ✨";
+            connectionMessage.textContent = "The backend cooked. Zero poopy stinky vibes detected.";
+            connectionIndicator.className = "mt-1 h-3 w-3 shrink-0 rounded-full bg-emerald-400";
+        })
+        .catch(error => {
+            console.error(error);
+            connectionTitle.textContent = "Spring connection: FAILED 💀";
+            connectionMessage.textContent = "The backend got caught lacking. Check the Spring service—it's giving stinky.";
+            connectionIndicator.className = "mt-1 h-3 w-3 shrink-0 rounded-full bg-rose-400";
+        });
 
     const west = 5.798212900532118;
     const south = 53.19304584690279;
