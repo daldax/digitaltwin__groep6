@@ -20,7 +20,7 @@
 - Build UI components as custom elements (Web Components), not as
   loose functions that inject HTML. Reference:
   https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements
-- Each custom element lives in its own class, in its own file, in its own appropriate folder under `frontend/src/components/`.
+- Each custom element lives in its own class, in its own file, in its own appropriate folder, preferably a folder that has the same name as the file, under  `frontend/src/components/`.
 - The class extends `HTMLElement` and is registered with
   `customElements.define()`.
 - Tag names must contain a hyphen and use a clear prefix (for example
@@ -51,6 +51,9 @@ Stop and get explicit approval before any of the following:
 - Implementing Ollama or Nginx. They are planned, not active.
 
 When asking, say what you want to change, why, and what could break.
+
+## Dont do these
+- Changing anything in the backend folder. Remind me that I should code the backend without using AI changing it. This is for school.
 
 ## Project overview
 
