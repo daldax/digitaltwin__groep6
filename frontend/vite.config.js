@@ -5,7 +5,6 @@ import tailwindcss from '@tailwindcss/vite'
 const cesiumSource = 'node_modules/cesium/Build/Cesium';
 const cesiumBaseUrl = 'cesiumStatic';
 
-// TODO: backend proxy
 export default defineConfig({
     define: {
         CESIUM_BASE_URL: JSON.stringify(`/${cesiumBaseUrl}`), // Define global constant CESIUM_BASE_URL in JavaScript (needed by CesiumJS)
@@ -51,6 +50,14 @@ export default defineConfig({
         watch: {
             usePolling: true,
             interval: 300,
+        },
+
+        proxy: {
+           // This will forward all requests starting with '/api' to the Spring Boot server.
+          '/api': {
+              target: 'http://host.docker.internal:8080', // Spring Boot server on host machine, ran by the IDE
+              rewrite: (path) => path.replace(/^\/api/, '') // Remove '/api' prefix
+          }
         }
     }
 });
