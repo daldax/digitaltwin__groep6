@@ -1,5 +1,7 @@
+# Development compose
+
 services:
-  vite-dev-server:
+  vite-dev-server: # Acts as a replacement for nginx, with HMR
     container_name: vite-dev-server
     build:
       dockerfile: docker/vite-dev-server/Dockerfile
@@ -14,3 +16,6 @@ services:
     extends:
       file: compose.yaml
       service: mariadb
+
+
+  #TODO: include ollama service from compose.yaml
