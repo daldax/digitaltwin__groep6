@@ -1,12 +1,14 @@
-import { Viewer } from "cesium";
+import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 
 window.onload = setup;
+
 
 var measure;
 var viewer;
 
 function setup() {
+
     const west = 5.798212900532118;
     const south = 53.19304584690279;
     const east = 5.798212900532118;
@@ -42,7 +44,7 @@ function setup() {
 
     // console.log(viewer.scene.globe.maximumScreenSpaceError);
 
-    const condo1 = createBox(200, 300, 50, 40, 70, 0, "building_tex.jpg");
+    const condo1 = createBox(200, 300, 50, 40, 70, 0, "/demo_stuff/building_tex.jpg");
     measure = createBox(0, 0, 3, 3, 30, 0, Cesium.Color.RED);
 
     var carX = 230;
@@ -84,9 +86,9 @@ function setup() {
         },
     });
 
-    createModel("Cesium_Man.glb", latlonFromXY(220, 70), 0);
+    createModel("/demo_stuff/Cesium_Man.glb", latlonFromXY(220, 70), 0);
 
-    createModel("strange_building.glb", latlonFromXY(240, 70), 0);
+    createModel("/demo_stuff/strange_building.glb", latlonFromXY(240, 70), 0);
 
     setupInputActions();
 }
