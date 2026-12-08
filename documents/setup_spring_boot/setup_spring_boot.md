@@ -27,7 +27,7 @@ After following this guide and creating your configuration, it should automatica
 
 ![5.png](images/5.png)
 
-7. Select ```DigitaltwinTest2Application``` class file in [/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java](/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java) (wat een kut naam jezus) and click ```OK```.
+7. Click on the `Project` tab. Select ```DigitaltwinTest2Application``` class file in [/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java](/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java) (wat een kut naam jezus) and click ```OK```.
 
 ![6.png](images/6.png)
 
@@ -35,7 +35,7 @@ After following this guide and creating your configuration, it should automatica
 <br>
 
 ### Enviroment variables
-Now we are going to set the environment variable that will be used inside spring-boot. This will for example tell spring-boot how to access the database. This is normally configured through docker.
+Now we are going to set the environment variables that will be used inside spring-boot. This will for example tell spring-boot how to access the database. This is normally configured through docker.
 
 
 8.  Click the ```Browse for .env files and scripts``` button with a folder icon.
