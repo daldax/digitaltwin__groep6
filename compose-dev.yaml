@@ -10,7 +10,9 @@ services:
       - ./frontend:/app # Pass all files to vite
       - /app/node_modules # This creates an anonymous volume of the node_modules (JavaScript dependencies). This keeps it from getting overwritten by the bind-mount above.
     ports:
-      - 5173:5173
+      - "5173:5173"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # Pass the host machine to the container, naming it host.docker.internal, used for proxy. (this is strictly for development purposes and shouldnt be done in a real prod env)
 
   mariadb:
     extends:
