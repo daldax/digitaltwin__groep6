@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: spoordok_digitaltwin
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create
