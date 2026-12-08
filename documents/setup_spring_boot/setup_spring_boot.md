@@ -27,7 +27,7 @@ After following this guide and creating your configuration, it should automatica
 
 ![5.png](images/5.png)
 
-7. Select ```DigitaltwinTest2Application``` class file in [/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java](/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java) (wat een kut naam jezus) and click ```OK```.
+7. Click on the `Project` tab. Select ```DigitaltwinTest2Application``` class file in [/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java](/backend/src/main/java/com/digitaltwin_test2/DigitaltwinTest2Application.java) (wat een kut naam jezus) and click ```OK```.
 
 ![6.png](images/6.png)
 
