@@ -9,6 +9,11 @@ var viewer;
 
 function setup() {
 
+    fetch("/api/customer/add", { method: "POST" })
+        .then(response => response.text())
+        .then(response => console.log(response))
+        .catch(error => console.error(error));
+
     const west = 5.798212900532118;
     const south = 53.19304584690279;
     const east = 5.798212900532118;
@@ -91,6 +96,8 @@ function setup() {
     createModel("/demo_stuff/strange_building.glb", latlonFromXY(240, 70), 0);
 
     setupInputActions();
+
+
 }
 
 function createPoint(worldPosition) {
