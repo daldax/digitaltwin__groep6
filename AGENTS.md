@@ -9,7 +9,6 @@
 - Use JavaScript event listeners to handle user interactions and
   communication between components.
 - Avoid global variables and unnecessary shared state.
-- Keep API communication separate from presentation logic.
 - Do not introduce frontend frameworks without explicit approval.
 - Use Tailwind for styling. 
 - Follow the existing project architecture rather than introducing
