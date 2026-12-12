@@ -30,7 +30,7 @@ Now we are going to set the environment variables that will be used inside sprin
 8. Now the Environment variables field has appeard. Click the folder icon inside that field (`Browse for .env files and scripts`).
 ![7.png](images/7.png)
 
-9. Navigate to and select the [.env.dev](.env.dev) file. Click `OK`.
+9. Navigate to and select the [.env.dev](/.env.dev) file. Click `OK`.
 ![8.png](images/8.png)
 
 10. The configuration is done! Now click `OK`.
