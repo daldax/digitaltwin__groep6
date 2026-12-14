@@ -111,26 +111,28 @@ function createPoint(worldPosition) {
 
 let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hiervoor maakt.
 
+// This draws a shape
+// Not the database version, this is for user drawing
 function drawShape(positionData) {
     let shape;
-    if (drawingMode === "line") {
-        shape = viewer.entities.add({
-            polyline: {
-                positions: positionData,
-                clampToGround: true,
-                width: 3,
+
+    // this gets the type, color, and minimumHeight
+    const type = window.selectedObjectType;
+    const color = getColorByType(type);
+    const minimumHeight = getMinimumHeight(type)
+
+    shape = viewer.entities.add({
+        polygon: {
+            // gives the positions
+            hierarchy: positionData,
+            // apply the color with 70% opacity, so kinda see through
+            material: color.withAlpha(0.7),
+            // the 2d y  level, so like the base height
+            height: 0,
+            // makes it 3d with this as its height
+            extrudedHeight: minimumHeight
             },
         });
-    } else if (drawingMode === "polygon") {
-        shape = viewer.entities.add({
-            polygon: {
-                hierarchy: positionData,
-                material: new Cesium.ColorMaterialProperty(
-                    Cesium.Color.RED.withAlpha(0.7),
-                ),
-            },
-        });
-    }
     return shape;
 }
 
@@ -198,12 +200,65 @@ function setupInputActions() {
         }
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
-    // Redraw the shape so it's not dynamic and remove the dynamic shape.
+    /*
+     This function converts a dynamically drawn shape into a static shape.
+     It removes the dynamic drawing, redraws the shape as a static polygon
+     and saves its coordinates to the database through the Spring Boot backend.
+     The saved polygon can then be loaded again when the application starts.
+     Uses:
+     activeShape;         The currently drawn dynamic shape.
+     activeShapePoints;   Array containing the positions of the polygon,
+                          including the temporary position of the cursor.
+     floatingPoint;       The small visual point that follows the cursor while drawing.
+     viewer;              The Cesium viewer used to display and manage entities.
+
+     Stops execution if there is no active shape or if the shape
+     does not contain enough points to form a polygon.
+     */
     function terminateShape() {
+
+        //This checks if there even is a shape to redraw and whether that object even is 3d.
+        //If it has less than 3 sides it's just a line.
+        if (!activeShape || activeShapePoints.length < 4) {
+            return;
+        }
+
+        //This is where the cursor currently is, and so it does not belong to the final shape.
         activeShapePoints.pop();
-        drawShape(activeShapePoints);
-        viewer.entities.remove(floatingPoint);
+
+        //Getting all the polygon positions.
+        //The ... is called a shallow copy. it simply copies activeShapePoint to finalPosition.
+        const finalPositions = [...activeShapePoints];
+
+        // Remove the dynamic drawing
         viewer.entities.remove(activeShape);
+
+        /*
+         Creates a shallow copy of the polygon's positions.
+         The operator (...) copies the elements of activeShapePoints
+         into a new array.
+         */
+        const finalShape = drawShape(
+            new Cesium.PolygonHierarchy(finalPositions)
+        );
+
+        // Send coordinates to Spring Boot.
+        // If it succeeds it logs that its saved.
+        //If it fails it gives the error message.
+        /*
+        savePolygon(finalPositions, minimumHeight)
+            .then(data => console.log("Polygon saved!", data))
+            .catch(error => console.error("Save failed:", error));
+         */
+
+
+        // removes the little ball around the cursor if it's there.
+        // it does this to signal to the user they currently aren't drawing anymore
+        if (floatingPoint) {
+            viewer.entities.remove(floatingPoint);
+        }
+
+        //Sets all variables back to standard.
         floatingPoint = undefined;
         activeShape = undefined;
         activeShapePoints = [];
@@ -374,4 +429,59 @@ function create3DObject(basePolygon, height) {
 
     //Deze extrudedHeight komt heel goed van pas
     basePolygon.polygon.extrudedHeight *= 1.5;
+}
+
+//This function gets the minimum height corresponding to a certain polygon type.
+//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+//The return is a simple int. when the type is not found it returns 1.
+//The minimum height is how tall the polygon must atleast be.
+//Note that the minimum height must ALWAYS be atleast 1.
+//Otherwise, polygons gotten from the database can 'fall' below the spoordok gray polygon that is worked on.
+function getMinimumHeight(type) {
+    switch (type) {
+        case "Vrijstaand huis":
+        case "Rijtjeswoning":
+        case "Appartement":
+        case "Bedrijfsgebouw":
+            return 10;
+
+        case "Park/groen":
+        case "Wegen":
+            return 1;
+
+        case "Parkeerplaatsen":
+        case "Parkeerplaatsen overdekt":
+            return 3;
+
+        default:
+            return 1;
+    }
+}
+
+//This function gets the color corresponding to a certain polygon type.
+//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+//The return is a Cesium.Color. when the type is not found it returns Cesium.Color.WHITE.
+function getColorByType(type) {
+    switch (type) {
+        case "Vrijstaand huis":
+        case "Rijtjeswoning":
+        case "Appartement":
+            return Cesium.Color.RED;
+
+        case "Bedrijfsgebouw":
+            return Cesium.Color.BLUE;
+
+        case "Park/groen":
+            return Cesium.Color.GREEN;
+
+        case "Wegen":
+            return Cesium.Color.GRAY;
+
+        case "Parkeerplaatsen":
+        case "Parkeerplaatsen overdekt":
+            return Cesium.Color.YELLOW;
+
+        default:
+            return Cesium.Color.WHITE;
+    }
 }
