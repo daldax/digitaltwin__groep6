@@ -1,0 +1,37 @@
+package com.digitaltwin_test2.controllers;
+
+import com.digitaltwin_test2.DTO.PolygonDTO;
+import com.digitaltwin_test2.Mapper.PolygonMapper;
+import com.digitaltwin_test2.entities.PolygonEntity;
+import com.digitaltwin_test2.Repository.PolygonRepository;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/polygons")
+public class PolygonController {
+
+    private final PolygonRepository repository;
+    private final PolygonMapper mapper;
+
+    // dependency injection
+    public PolygonController(PolygonRepository repository, PolygonMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
+
+    // is used to save the polygon
+    @PostMapping
+    public PolygonEntity savePolygon(@RequestBody PolygonDTO dto) {
+        PolygonEntity polygon = mapper.toEntity(dto);
+
+        return repository.save(polygon);
+    }
+
+    // all the polygons
+    @GetMapping
+    public List<PolygonEntity> getPolygons() {
+        return repository.findAll();
+    }
+}

@@ -2,7 +2,7 @@ import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./components/spring-boot-tester/spring-boot-tester.js";
 import "./components/tailwind-showcase/tailwind-showcase.js";
-
+window.Cesium = Cesium;
 window.onload = setup;
 
 
@@ -43,6 +43,9 @@ function setup() {
 
     //Improves tile quality
     viewer.scene.globe.maximumScreenSpaceError = 1;
+
+    // Gets stuff out of the database for polygons
+    getDatabaseInfo().then(r => {} );
 
     // console.log(viewer.scene.globe.maximumScreenSpaceError);
 
@@ -95,6 +98,35 @@ function setup() {
     setupInputActions();
 
 
+}
+
+// callled upon startup. This function places all the objects that have been previously made onto the map.
+async function getDatabaseInfo() {
+    const polygons = await getPolygons();
+    for (let polygon of polygons) {
+        shapeFromDatabase(polygon)
+    }
+}
+
+// This is the drawing function from the database
+// this is called for all objects in the database and draws them.
+// it gets the polygon object on which it can get the type, position and height
+function shapeFromDatabase(polygon) {
+    let shape;
+
+    // gets all the required info out of the polygon object
+    const type = polygon.type;
+    const color = getColorByType(type);
+
+    shape = viewer.entities.add({
+        polygon: {
+            hierarchy: new Cesium.PolygonHierarchy(polygon.positions),
+            material: color.withAlpha(0.7),
+            height: 0,
+            extrudedHeight: polygon.height
+        },
+    });
+    return shape;
 }
 
 function createPoint(worldPosition) {
@@ -242,14 +274,28 @@ function setupInputActions() {
             new Cesium.PolygonHierarchy(finalPositions)
         );
 
+
+        /*
+         Gets the selected polygon type.
+         Examples of polygon types:
+         "Vrijstaand huis"
+         "Bedrijfsgebouw"
+         */
+        const type = window.selectedObjectType;
+
+        /*
+         Gets the minimum required height for the selected polygon type.
+         The minimum height determines how tall the polygon must be.
+         It must ALWAYS be at least 1.
+         */
+        const minimumHeight = getMinimumHeight(type)
+
         // Send coordinates to Spring Boot.
         // If it succeeds it logs that its saved.
         //If it fails it gives the error message.
-        /*
         savePolygon(finalPositions, minimumHeight)
             .then(data => console.log("Polygon saved!", data))
             .catch(error => console.error("Save failed:", error));
-         */
 
 
         // removes the little ball around the cursor if it's there.
