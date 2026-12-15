@@ -146,26 +146,111 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 // This draws a shape
 // Not the database version, this is for user drawing
 function drawShape(positionData) {
-    let shape;
-
-    // this gets the type, color, and minimumHeight
     const type = window.selectedObjectType;
-    const color = getColorByType(type);
-    const minimumHeight = getMinimumHeight(type)
 
-    shape = viewer.entities.add({
+    const color = getColorByType(type);
+    const minimumHeight = getMinimumHeight(type);
+
+    // Keep dynamic positions dynamic.
+    // For static shapes, use the supplied positions.
+    // it checks wether positionData is a Cesium.callback property
+    // if its not it goes to the next thing.
+    // there it asks if psitionData is already an cesium.polygonHierarchy
+    //if no, it makes it one
+    let hierarchy;
+
+    if (positionData instanceof Cesium.CallbackProperty) {
+        hierarchy = positionData;
+    } else if (positionData instanceof Cesium.PolygonHierarchy) {
+        hierarchy = positionData;
+    } else {
+        hierarchy = new Cesium.PolygonHierarchy(positionData);
+    }
+
+    return viewer.entities.add({
         polygon: {
-            // gives the positions
-            hierarchy: positionData,
-            // apply the color with 70% opacity, so kinda see through
+            hierarchy: hierarchy,
             material: color.withAlpha(0.7),
-            // the 2d y  level, so like the base height
             height: 0,
-            // makes it 3d with this as its height
             extrudedHeight: minimumHeight
-            },
-        });
-    return shape;
+        }
+    });
+}
+// This is the main makeroad function. it receives the total data
+// the idea is that eventually we can use the i to go through all positions and not just the last two.
+// THIS FUNCTION IS A WORK IN PROGRESS
+function makeRoad(positionData) {
+
+    let i = 0;
+    let p1 = positionData[positionData.length - (i + 1)];
+    let p2 = positionData[positionData.length - (i + 2)];
+
+    let p1latlon = cartesianToLatLonForRoads(p1);
+    let p2latlon = cartesianToLatLonForRoads(p2);
+
+    let newPositionDataInLatLon = makeRoadPointToPoint(p1latlon, p2latlon, 5);
+
+    let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
+
+    return newPositionData;
+}
+
+// This is the point to point for the roads.
+// so this function could be called multiple times eventually, but that isnt implemented yet
+//this takes the two last point (p1 and p2) and the width in meters
+// this this calculates the perpendicular line between the two points, expands a little in that direction (width meters), and then returns that
+function makeRoadPointToPoint(p1, p2, widthMeters) {
+    const lon1 = p1.lon;
+    const lat1 = p1.lat;
+
+    const lon2 = p2.lon;
+    const lat2 = p2.lat;
+
+    const lat = (lat1 + lat2) / 2 * Math.PI / 180;
+
+    // Convert coordinates to approximate meters
+    const dx = (lon2 - lon1) * 111320 * Math.cos(lat);
+    const dy = (lat2 - lat1) * 111320;
+
+    const length = Math.sqrt(dx * dx + dy * dy);
+
+    if (length === 0) return [];
+
+    // Calculate perpendicular offset in meters
+    const offsetX = (-dy / length) * widthMeters / 2;
+    const offsetY = (dx / length) * widthMeters / 2;
+
+    // Convert meter offsets back to degrees
+    const offsetLon = offsetX / (111320 * Math.cos(lat));
+    const offsetLat = offsetY / 111320;
+
+    return [
+        [lon1 + offsetLon, lat1 + offsetLat],
+        [lon2 + offsetLon, lat2 + offsetLat],
+        [lon2 - offsetLon, lat2 - offsetLat],
+        [lon1 - offsetLon, lat1 - offsetLat]
+    ];
+}
+
+// Simple Longitude and Latitude to cartesian.
+// take [longitude, latitude] as input and gives it back the same way but in cartesian.
+function latLonToCartesian(Points) {
+    const [longitude, latitude] = Points;
+
+    return Cesium.Cartesian3.fromDegrees(longitude, latitude);
+}
+
+// the normal cartesiatolatlon doesnt work for the roads, and so this one was made
+function cartesianToLatLonForRoads(cartesian) {
+    const cartographic =
+        Cesium.Cartographic.fromCartesian(cartesian);
+
+    if (!cartographic) return null;
+
+    return {
+        lat: Cesium.Math.toDegrees(cartographic.latitude),
+        lon: Cesium.Math.toDegrees(cartographic.longitude)
+    };
 }
 
 function setupInputActions() {
@@ -195,16 +280,30 @@ function setupInputActions() {
             if (activeShapePoints.length === 0) {
                 floatingPoint = createPoint(earthPosition);
                 activeShapePoints.push(earthPosition);
+                activeShapePoints.push(earthPosition);
                 const dynamicPositions = new Cesium.CallbackProperty(function () {
+
+                    // Dynamic road preview
+                    if (window.selectedObjectType === "Wegen") {
+                        const roadPositions = makeRoad(activeShapePoints);
+
+                        return new Cesium.PolygonHierarchy(roadPositions);
+                    }
+
                     if (drawingMode === "polygon") {
                         return new Cesium.PolygonHierarchy(activeShapePoints);
                     }
                     return activeShapePoints;
                 }, false);
                 activeShape = drawShape(dynamicPositions);
+            } else {
+                // Replace the floating point with a fixed point
+                activeShapePoints.pop();
+                activeShapePoints.push(earthPosition)
+
+                activeShapePoints.push(earthPosition);
+                createPoint(earthPosition);
             }
-            activeShapePoints.push(earthPosition);
-            createPoint(earthPosition);
         }
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
@@ -251,29 +350,9 @@ function setupInputActions() {
 
         //This checks if there even is a shape to redraw and whether that object even is 3d.
         //If it has less than 3 sides it's just a line.
-        if (!activeShape || activeShapePoints.length < 4) {
+        if (!activeShape || activeShapePoints.length < 2) {
             return;
         }
-
-        //This is where the cursor currently is, and so it does not belong to the final shape.
-        activeShapePoints.pop();
-
-        //Getting all the polygon positions.
-        //The ... is called a shallow copy. it simply copies activeShapePoint to finalPosition.
-        const finalPositions = [...activeShapePoints];
-
-        // Remove the dynamic drawing
-        viewer.entities.remove(activeShape);
-
-        /*
-         Creates a shallow copy of the polygon's positions.
-         The operator (...) copies the elements of activeShapePoints
-         into a new array.
-         */
-        const finalShape = drawShape(
-            new Cesium.PolygonHierarchy(finalPositions)
-        );
-
 
         /*
          Gets the selected polygon type.
@@ -289,6 +368,29 @@ function setupInputActions() {
          It must ALWAYS be at least 1.
          */
         const minimumHeight = getMinimumHeight(type)
+
+        //This is where the cursor currently is, and so it does not belong to the final shape.
+        activeShapePoints.pop();
+
+        /*
+         Creates a shallow copy of the polygon's positions.
+         The operator (...) copies the elements of activeShapePoints
+         into a new array.
+         */
+        let finalPositions = [...activeShapePoints];
+
+        // Only generate the road when drawing is finished.
+        if (type === "Wegen") {
+            finalPositions = makeRoad(finalPositions);
+        }
+
+        // Remove the dynamic drawing
+        viewer.entities.remove(activeShape);
+
+        // final static polygon
+        const finalShape = drawShape(
+            new Cesium.PolygonHierarchy(finalPositions)
+        );
 
         // Send coordinates to Spring Boot.
         // If it succeeds it logs that its saved.
