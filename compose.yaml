@@ -26,7 +26,7 @@ services:
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_RANDOM_ROOT_PASSWORD: "1" # Generates a random root password. We won't be needing root access in this project but its still good practice to set a root password.
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - ./backend/docker/mariadb/data:/var/lib/mysql
 
