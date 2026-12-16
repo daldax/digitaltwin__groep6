@@ -24,11 +24,25 @@ class StatistiekenPaneel extends HTMLElement {
         // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/aside
         <aside
             id="statistieken_paneel"
-            class="hidden fixed top-16 left-4 z-40 w-72 bg-white text-black p-4 rounded shadow"
+            class="hidden fixed top-16 left-4 z-40 w-[400px] h-[600px] overflow-y-auto bg-[#303336] text-[#edffff] border border-[#444] p-4 rounded shadow-lg"
         >
             <p>hier komen de statistieken</p>
         </aside>
     `;
+
+        const statistieken_knop = document.getElementById("statistieken_knop");
+        const statistieken_paneel = document.getElementById("statistieken_paneel");
+
+        // https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+        statistieken_knop.addEventListener("click", () => {
+            this.isOpen = !this.isOpen;
+
+            if (this.isOpen == true) {
+                statistieken_paneel.classList.remove("hidden"); // adds hidden to the css class
+            } else {
+                statistieken_paneel.classList.add("hidden"); // this does the exact opssite as box.classList.remove :)
+            }
+        });
     }
 
 }
