@@ -1,1 +1,54 @@
 @import 'tailwindcss';
+
+/* this was deliverd standard. The map has been added as it contains all */
+html, body, #map {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* makes it so the position is calculated from the cesium globe and not #map as an entirety */
+#map {
+    position: relative;
+}
+
+/* standard stuff that came with the base example */
+#cesiumContainer {
+    width: 100%;
+    height: 100%;
+}
+
+/* container of all the options */
+.overlay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+/* all the buttons in the overlay */
+.overlay button {
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #555;
+    background: rgba(20, 25, 35, 0.9);
+    color: white;
+}
+
+.overlay button.selected {
+    background: #2878d0;
+    border-color: #60aaff;
+    color: white;
+}
+/* so that it changes collors when hovered over */
+.overlay button:hover {
+    background: rgba(60, 70, 90, 0.95);
+}

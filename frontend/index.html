@@ -1,12 +1,27 @@
 <html>
     <head>
         <script type="module" src="/src/main.js"></script>
+        <script src="/src/savePolygon.js"></script>
+        <script src="/src/getPolygons.js"></script>
         <link rel="stylesheet" href="/src/style.css">
     </head>
     <body style="margin: 0px; padding: 0px;">
 
-        <div id="cesiumContainer" style="margin: 0px; padding: 0px;"></div>
+        <div id="map">
+            <div id="cesiumContainer" style="margin: 0px; padding: 0px;"></div>
+            <div class="overlay">
+                <button class="pickable" data-id="Vrijstaand huis">Vrijstaand huis</button>
+                <button class="pickable" data-id="Rijtjeswoning">Rijtjeswoning</button>
+                <button class="pickable" data-id="Appartement">Appartement</button>
+                <button class="pickable" data-id="Bedrijfsgebouw">Bedrijfsgebouw</button>
+                <button class="pickable" data-id="Park/groen">Park/groen</button>
+                <button class="pickable" data-id="Wegen">Wegen</button>
+                <button class="pickable" data-id="Parkeerplaatsen">Parkeerplaatsen</button>
+                <button class="pickable" data-id="Parkeerplaatsen overdekt">Parkeerplaatsen overdekt</button>
+            </div>
+        </div>
+        <script src="/src/overlay.js"></script>
 
-    <statistieken-paneel></statistieken-paneel>
+        <statistieken-paneel></statistieken-paneel>
     </body>
 </html>
