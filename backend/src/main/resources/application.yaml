@@ -12,4 +12,5 @@ spring:
 
 # the port that ollama is running from
 ollama:
-  base-url: http://localhost:11435
+  base-url: ${OLLAMA_BASE_URL:http://localhost:11435}
+  remote-url: ${OLLAMA_REMOTE_URL:}
