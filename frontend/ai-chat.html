@@ -1,0 +1,141 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Twin Assistant</title>
+
+    <link rel="stylesheet" href="./src/ai-chat.css">
+</head>
+
+<body class="bg-slate-950 text-slate-100 font-sans">
+
+<main class="flex flex-col h-dvh max-w-5xl mx-auto
+                 p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center
+                       justify-between gap-4
+                       border-b border-slate-800 pb-5">
+
+        <div>
+            <p class="text-xs font-semibold
+                          tracking-widest text-blue-400">
+                SPOORDOK / AI WORKSPACE
+            </p>
+
+            <h1 class="text-2xl font-bold mt-1">
+                Digital Twin Assistant
+            </h1>
+
+            <p class="text-sm text-slate-400 mt-1">
+                Locally hosted AI
+            </p>
+        </div>
+
+        <!-- Model selection -->
+        <div>
+            <label for="model-select"
+                   class="block text-xs text-slate-400 mb-2">
+                Active model
+            </label>
+
+            <select id="model-select"
+                    class="bg-slate-900 border border-slate-700
+                               rounded-lg px-4 py-2 text-sm
+                               focus:outline-none focus:border-blue-500"
+                    disabled>
+
+                <option value="">
+                    Loading models...
+                </option>
+
+            </select>
+        </div>
+
+    </header>
+
+    <!-- Conversation -->
+    <section id="chat-messages"
+             role="log"
+             aria-label="Conversation"
+             class="flex-1 min-h-0 overflow-y-auto
+                        flex flex-col gap-6 py-6">
+
+        <!-- Initial welcome message -->
+        <div class="self-start max-w-[85%]">
+
+            <p class="text-xs font-medium
+                          text-slate-400 mb-2">
+                ASSISTANT
+            </p>
+
+            <p class="bg-slate-800 rounded-2xl p-4
+                          leading-relaxed text-sm">
+                Welcome to the Digital Twin Assistant.
+                How can I help you today?
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Message input -->
+    <form id="chat-form"
+          class="bg-slate-900 border border-slate-700
+                     rounded-2xl p-4">
+
+        <input id="message-input"
+               type="text"
+               aria-label="Your message"
+               placeholder="Ask the assistant something..."
+               autocomplete="off"
+               required
+               class="w-full bg-transparent
+                          text-slate-100 outline-none
+                          placeholder:text-slate-500 p-2">
+
+        <div class="flex items-center justify-between mt-3">
+
+                <span id="chat-status"
+                      role="status"
+                      class="text-xs text-slate-400">
+                    Connecting to Ollama...
+                </span>
+
+            <button id="send-button"
+                    type="submit"
+                    disabled
+                    class="bg-blue-600 hover:bg-blue-500
+                               transition-colors rounded-lg
+                               px-6 py-2 font-semibold text-sm
+                               cursor-pointer
+                               disabled:opacity-40
+                               disabled:cursor-not-allowed">
+
+                Send
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs
+                       text-slate-500 pt-4">
+
+        Digital Twin · Ollama · Local inference
+
+    </footer>
+
+</main>
+
+<script type="module" src="./src/ai-chat.js"></script>
+
+</body>
+</html>

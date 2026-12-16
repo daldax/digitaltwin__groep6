@@ -21,3 +21,7 @@ services:
 
 
   #TODO: include ollama service from compose.yaml
+
+
+
+  
