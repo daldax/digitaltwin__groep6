@@ -112,13 +112,20 @@ async function loadModels() {
         // Remove temporary dropdown options
         modelSelect.replaceChildren();
 
-        // Create an option for each installed model
         for (const model of data.models) {
 
             const option = document.createElement("option");
 
-            option.value = model.name;
-            option.textContent = model.name;
+            const location = model.server === "local"
+                ? "Laptop"
+                : "Desktop";
+
+            option.value = JSON.stringify({
+                model: model.name,
+                server: model.server
+            });
+
+            option.textContent = `${model.name} — ${location}`;
 
             modelSelect.appendChild(option);
         }
@@ -164,14 +171,18 @@ chatForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // Retrieve user input and selected model
+    //retrieve user input
     const message = messageInput.value.trim();
-    const model = modelSelect.value;
+    const selectedValue = modelSelect.value;
 
-    // Prevent empty messages or missing models
-    if (!message || !model) {
+    if (!message || !selectedValue) {
         return;
     }
+
+    const selectedModel = JSON.parse(selectedValue);
+
+    const model = selectedModel.model;
+    const server = selectedModel.server;
 
     // Display the user's message
     addMessage("You", message);
@@ -203,7 +214,8 @@ chatForm.addEventListener("submit", async (event) => {
             // Serialize JavaScript object into JSON
             body: JSON.stringify({
                 model: model,
-                message: message
+                message: message,
+                server: server
             })
         });
 

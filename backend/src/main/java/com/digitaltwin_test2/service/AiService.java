@@ -1,35 +1,205 @@
+
 package com.digitaltwin_test2.service;
+
+import com.digitaltwin_test2.dto.OllamaChatResponse;
+import com.digitaltwin_test2.dto.OllamaModelsResponse;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Map;
 import java.util.List;
-import org.springframework.http.MediaType;
-import com.digitaltwin_test2.dto.OllamaChatResponse;
+import java.util.ArrayList;
 
 @Service
 public class AiService {
 
-    private final RestClient restClient;
+    private static final Logger logger =
+            LoggerFactory.getLogger(AiService.class);
 
-    // constructor
-    public AiService(@Value("${ollama.base-url}") String baseUrl)
-    {
-        this.restClient = RestClient.create(baseUrl);
+    private final OllamaServer localServer;
+    private final OllamaServer remoteServer;
+
+    // Groups the HTTP clients belonging to one server
+    private record OllamaServer(
+            RestClient discoveryClient,
+            RestClient chatClient
+    ) {}
+
+    // Represents a selectable model in our frontend
+    public record ModelOption(
+            String name,
+            String server
+    ) {}
+
+    // Constructor
+    public AiService(
+            @Value("${ollama.base-url}") String localUrl,
+            @Value("${ollama.remote-url:}") String remoteUrl
+    ) {
+
+        localServer = createServer(localUrl);
+
+        if (remoteUrl.isBlank()) {
+            remoteServer = null;
+        } else {
+            remoteServer = createServer(remoteUrl);
+        }
     }
 
-    // get all current existing models from ollama
-    public String getModels() {
-        return restClient.get()
-                .uri("/api/tags")
-                .retrieve()
-                .body(String.class);
+
+    // ==========================================
+    // CREATE HTTP CLIENTS
+    // ==========================================
+
+    private RestClient createClient(
+            String baseUrl,
+            int readTimeout
+    ) {
+
+        SimpleClientHttpRequestFactory factory =
+                new SimpleClientHttpRequestFactory();
+
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(readTimeout);
+
+        return RestClient.builder()
+                .baseUrl(baseUrl)
+                .requestFactory(factory)
+                .build();
     }
 
-    public String chat(String model, String message) {
+    private OllamaServer createServer(String baseUrl) {
 
-        // structuring like ollama expects to receive
+        return new OllamaServer(
+                createClient(baseUrl, 3000),
+                createClient(baseUrl, 600000)
+        );
+    }
+
+
+    // ==========================================
+    // RETRIEVE AVAILABLE MODELS
+    // ==========================================
+
+    public Map<String, List<ModelOption>> getModels() {
+
+        List<ModelOption> models = new ArrayList<>();
+
+        models.addAll(fetchModels(localServer, "local"));
+        models.addAll(fetchModels(remoteServer, "remote"));
+
+        return Map.of("models", models);
+    }
+
+    private List<ModelOption> fetchModels(
+            OllamaServer server,
+            String serverName
+    ) {
+
+        List<ModelOption> models = new ArrayList<>();
+
+        // Skip servers that have not been configured
+        if (server == null) {
+            return models;
+        }
+
+        try {
+
+            OllamaModelsResponse response =
+                    server.discoveryClient()
+                            .get()
+                            .uri("/api/tags")
+                            .retrieve()
+                            .body(OllamaModelsResponse.class);
+
+            if (response != null &&
+                    response.models() != null) {
+
+                for (OllamaModelsResponse.Model model
+                        : response.models()) {
+
+                    models.add(new ModelOption(
+                            model.name(),
+                            serverName
+                    ));
+                }
+            }
+
+        } catch (RestClientException exception) {
+
+            // An unavailable server must not break discovery
+            logger.warn(
+                    "Unable to retrieve {} Ollama models: {}",
+                    serverName,
+                    exception.getMessage()
+            );
+        }
+
+        return models;
+    }
+
+
+    // ==========================================
+    // SELECT THE CORRECT SERVER
+    // ==========================================
+
+    private OllamaServer selectServer(String server) {
+
+        if (server == null || server.equals("local")) {
+            return localServer;
+        }
+
+        if (server.equals("remote")) {
+
+            if (remoteServer == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "Remote Ollama is not configured"
+                );
+            }
+
+            return remoteServer;
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Ollama server"
+        );
+    }
+
+
+    // ==========================================
+    // SEND AI CHAT MESSAGE
+    // ==========================================
+
+    public String chat(
+            String model,
+            String message,
+            String server
+    ) {
+
+        if (model == null || model.isBlank() ||
+                message == null || message.isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Model and message are required"
+            );
+        }
+
+        OllamaServer selectedServer = selectServer(server);
+
         Map<String, Object> requestBody = Map.of(
                 "model", model,
                 "messages", List.of(
@@ -41,15 +211,44 @@ public class AiService {
                 "stream", false
         );
 
-        OllamaChatResponse response = restClient.post()
-                .uri("/api/chat")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(requestBody)
-                .retrieve()
-                .body(OllamaChatResponse.class);
+        try {
 
-        return response.message().content();
+            OllamaChatResponse response =
+                    selectedServer.chatClient()
+                            .post()
+                            .uri("/api/chat")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(requestBody)
+                            .retrieve()
+                            .body(OllamaChatResponse.class);
+
+            if (response == null ||
+                    response.message() == null ||
+                    response.message().content() == null) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "Ollama returned an invalid response"
+                );
+            }
+
+            return response.message().content();
+
+        } catch (ResourceAccessException exception) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Selected Ollama server is unreachable",
+                    exception
+            );
+
+        } catch (RestClientException exception) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Ollama request failed",
+                    exception
+            );
+        }
     }
-
 }
-
