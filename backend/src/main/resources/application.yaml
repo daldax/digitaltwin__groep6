@@ -9,3 +9,7 @@ spring:
     show-sql: true
     hibernate:
       ddl-auto: create
+
+# the port that ollama is running from
+ollama:
+  base-url: http://localhost:11435
