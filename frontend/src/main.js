@@ -2,7 +2,7 @@ import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./components/spring-boot-tester/spring-boot-tester.js";
 import "./components/tailwind-showcase/tailwind-showcase.js";
-
+window.Cesium = Cesium;
 window.onload = setup;
 
 
@@ -43,6 +43,9 @@ function setup() {
 
     //Improves tile quality
     viewer.scene.globe.maximumScreenSpaceError = 1;
+
+    // Gets stuff out of the database for polygons
+    getDatabaseInfo().then(r => {} );
 
     // console.log(viewer.scene.globe.maximumScreenSpaceError);
 
@@ -97,6 +100,35 @@ function setup() {
 
 }
 
+// callled upon startup. This function places all the objects that have been previously made onto the map.
+async function getDatabaseInfo() {
+    const polygons = await getPolygons();
+    for (let polygon of polygons) {
+        shapeFromDatabase(polygon)
+    }
+}
+
+// This is the drawing function from the database
+// this is called for all objects in the database and draws them.
+// it gets the polygon object on which it can get the type, position and height
+function shapeFromDatabase(polygon) {
+    let shape;
+
+    // gets all the required info out of the polygon object
+    const type = polygon.type;
+    const color = getColorByType(type);
+
+    shape = viewer.entities.add({
+        polygon: {
+            hierarchy: new Cesium.PolygonHierarchy(polygon.positions),
+            material: color.withAlpha(0.7),
+            height: 0,
+            extrudedHeight: polygon.height
+        },
+    });
+    return shape;
+}
+
 function createPoint(worldPosition) {
     const point = viewer.entities.add({
         position: worldPosition,
@@ -111,27 +143,114 @@ function createPoint(worldPosition) {
 
 let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hiervoor maakt.
 
+// This draws a shape
+// Not the database version, this is for user drawing
 function drawShape(positionData) {
-    let shape;
-    if (drawingMode === "line") {
-        shape = viewer.entities.add({
-            polyline: {
-                positions: positionData,
-                clampToGround: true,
-                width: 3,
-            },
-        });
-    } else if (drawingMode === "polygon") {
-        shape = viewer.entities.add({
-            polygon: {
-                hierarchy: positionData,
-                material: new Cesium.ColorMaterialProperty(
-                    Cesium.Color.RED.withAlpha(0.7),
-                ),
-            },
-        });
+    const type = window.selectedObjectType;
+
+    const color = getColorByType(type);
+    const minimumHeight = getMinimumHeight(type);
+
+    // Keep dynamic positions dynamic.
+    // For static shapes, use the supplied positions.
+    // it checks wether positionData is a Cesium.callback property
+    // if its not it goes to the next thing.
+    // there it asks if psitionData is already an cesium.polygonHierarchy
+    //if no, it makes it one
+    let hierarchy;
+
+    if (positionData instanceof Cesium.CallbackProperty) {
+        hierarchy = positionData;
+    } else if (positionData instanceof Cesium.PolygonHierarchy) {
+        hierarchy = positionData;
+    } else {
+        hierarchy = new Cesium.PolygonHierarchy(positionData);
     }
-    return shape;
+
+    return viewer.entities.add({
+        polygon: {
+            hierarchy: hierarchy,
+            material: color.withAlpha(0.7),
+            height: 0,
+            extrudedHeight: minimumHeight
+        }
+    });
+}
+// This is the main makeroad function. it receives the total data
+// the idea is that eventually we can use the i to go through all positions and not just the last two.
+// THIS FUNCTION IS A WORK IN PROGRESS
+function makeRoad(positionData) {
+
+    let i = 0;
+    let p1 = positionData[positionData.length - (i + 1)];
+    let p2 = positionData[positionData.length - (i + 2)];
+
+    let p1latlon = cartesianToLatLonForRoads(p1);
+    let p2latlon = cartesianToLatLonForRoads(p2);
+
+    let newPositionDataInLatLon = makeRoadPointToPoint(p1latlon, p2latlon, 5);
+
+    let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
+
+    return newPositionData;
+}
+
+// This is the point to point for the roads.
+// so this function could be called multiple times eventually, but that isnt implemented yet
+//this takes the two last point (p1 and p2) and the width in meters
+// this this calculates the perpendicular line between the two points, expands a little in that direction (width meters), and then returns that
+function makeRoadPointToPoint(p1, p2, widthMeters) {
+    const lon1 = p1.lon;
+    const lat1 = p1.lat;
+
+    const lon2 = p2.lon;
+    const lat2 = p2.lat;
+
+    const lat = (lat1 + lat2) / 2 * Math.PI / 180;
+
+    // Convert coordinates to approximate meters
+    const dx = (lon2 - lon1) * 111320 * Math.cos(lat);
+    const dy = (lat2 - lat1) * 111320;
+
+    const length = Math.sqrt(dx * dx + dy * dy);
+
+    if (length === 0) return [];
+
+    // Calculate perpendicular offset in meters
+    const offsetX = (-dy / length) * widthMeters / 2;
+    const offsetY = (dx / length) * widthMeters / 2;
+
+    // Convert meter offsets back to degrees
+    const offsetLon = offsetX / (111320 * Math.cos(lat));
+    const offsetLat = offsetY / 111320;
+
+    return [
+        [lon1 + offsetLon, lat1 + offsetLat],
+        [lon2 + offsetLon, lat2 + offsetLat],
+        [lon2 - offsetLon, lat2 - offsetLat],
+        [lon1 - offsetLon, lat1 - offsetLat]
+    ];
+}
+
+// Simple Longitude and Latitude to cartesian.
+// take [longitude, latitude] as input and gives it back the same way but in cartesian.
+function latLonToCartesian(Points) {
+    const [longitude, latitude] = Points;
+
+    return Cesium.Cartesian3.fromDegrees(longitude, latitude);
+}
+
+// the normal cartesiatolatlon doesnt work for the roads, and so this one was made
+function cartesianToLatLonForRoads(cartesian) {
+    const cartographic =
+        Cesium.Cartographic.fromCartesian(cartesian);
+
+    if (!cartographic) return null;
+
+    return {
+        lat: Cesium.Math.toDegrees(cartographic.latitude),
+        lon: Cesium.Math.toDegrees(cartographic.longitude)
+    };
 }
 
 function setupInputActions() {
@@ -161,16 +280,30 @@ function setupInputActions() {
             if (activeShapePoints.length === 0) {
                 floatingPoint = createPoint(earthPosition);
                 activeShapePoints.push(earthPosition);
+                activeShapePoints.push(earthPosition);
                 const dynamicPositions = new Cesium.CallbackProperty(function () {
+
+                    // Dynamic road preview
+                    if (window.selectedObjectType === "Wegen") {
+                        const roadPositions = makeRoad(activeShapePoints);
+
+                        return new Cesium.PolygonHierarchy(roadPositions);
+                    }
+
                     if (drawingMode === "polygon") {
                         return new Cesium.PolygonHierarchy(activeShapePoints);
                     }
                     return activeShapePoints;
                 }, false);
                 activeShape = drawShape(dynamicPositions);
+            } else {
+                // Replace the floating point with a fixed point
+                activeShapePoints.pop();
+                activeShapePoints.push(earthPosition)
+
+                activeShapePoints.push(earthPosition);
+                createPoint(earthPosition);
             }
-            activeShapePoints.push(earthPosition);
-            createPoint(earthPosition);
         }
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
@@ -198,12 +331,82 @@ function setupInputActions() {
         }
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
-    // Redraw the shape so it's not dynamic and remove the dynamic shape.
+    /*
+     This function converts a dynamically drawn shape into a static shape.
+     It removes the dynamic drawing, redraws the shape as a static polygon
+     and saves its coordinates to the database through the Spring Boot backend.
+     The saved polygon can then be loaded again when the application starts.
+     Uses:
+     activeShape;         The currently drawn dynamic shape.
+     activeShapePoints;   Array containing the positions of the polygon,
+                          including the temporary position of the cursor.
+     floatingPoint;       The small visual point that follows the cursor while drawing.
+     viewer;              The Cesium viewer used to display and manage entities.
+
+     Stops execution if there is no active shape or if the shape
+     does not contain enough points to form a polygon.
+     */
     function terminateShape() {
+
+        //This checks if there even is a shape to redraw and whether that object even is 3d.
+        //If it has less than 3 sides it's just a line.
+        if (!activeShape || activeShapePoints.length < 2) {
+            return;
+        }
+
+        /*
+         Gets the selected polygon type.
+         Examples of polygon types:
+         "Vrijstaand huis"
+         "Bedrijfsgebouw"
+         */
+        const type = window.selectedObjectType;
+
+        /*
+         Gets the minimum required height for the selected polygon type.
+         The minimum height determines how tall the polygon must be.
+         It must ALWAYS be at least 1.
+         */
+        const minimumHeight = getMinimumHeight(type)
+
+        //This is where the cursor currently is, and so it does not belong to the final shape.
         activeShapePoints.pop();
-        drawShape(activeShapePoints);
-        viewer.entities.remove(floatingPoint);
+
+        /*
+         Creates a shallow copy of the polygon's positions.
+         The operator (...) copies the elements of activeShapePoints
+         into a new array.
+         */
+        let finalPositions = [...activeShapePoints];
+
+        // Only generate the road when drawing is finished.
+        if (type === "Wegen") {
+            finalPositions = makeRoad(finalPositions);
+        }
+
+        // Remove the dynamic drawing
         viewer.entities.remove(activeShape);
+
+        // final static polygon
+        const finalShape = drawShape(
+            new Cesium.PolygonHierarchy(finalPositions)
+        );
+
+        // Send coordinates to Spring Boot.
+        // If it succeeds it logs that its saved.
+        //If it fails it gives the error message.
+        savePolygon(finalPositions, minimumHeight)
+            .then(data => console.log("Polygon saved!", data))
+            .catch(error => console.error("Save failed:", error));
+
+
+        // removes the little ball around the cursor if it's there.
+        // it does this to signal to the user they currently aren't drawing anymore
+        if (floatingPoint) {
+            viewer.entities.remove(floatingPoint);
+        }
+
+        //Sets all variables back to standard.
         floatingPoint = undefined;
         activeShape = undefined;
         activeShapePoints = [];
@@ -374,4 +577,59 @@ function create3DObject(basePolygon, height) {
 
     //Deze extrudedHeight komt heel goed van pas
     basePolygon.polygon.extrudedHeight *= 1.5;
+}
+
+//This function gets the minimum height corresponding to a certain polygon type.
+//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+//The return is a simple int. when the type is not found it returns 1.
+//The minimum height is how tall the polygon must atleast be.
+//Note that the minimum height must ALWAYS be atleast 1.
+//Otherwise, polygons gotten from the database can 'fall' below the spoordok gray polygon that is worked on.
+function getMinimumHeight(type) {
+    switch (type) {
+        case "Vrijstaand huis":
+        case "Rijtjeswoning":
+        case "Appartement":
+        case "Bedrijfsgebouw":
+            return 10;
+
+        case "Park/groen":
+        case "Wegen":
+            return 1;
+
+        case "Parkeerplaatsen":
+        case "Parkeerplaatsen overdekt":
+            return 3;
+
+        default:
+            return 1;
+    }
+}
+
+//This function gets the color corresponding to a certain polygon type.
+//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+//The return is a Cesium.Color. when the type is not found it returns Cesium.Color.WHITE.
+function getColorByType(type) {
+    switch (type) {
+        case "Vrijstaand huis":
+        case "Rijtjeswoning":
+        case "Appartement":
+            return Cesium.Color.RED;
+
+        case "Bedrijfsgebouw":
+            return Cesium.Color.BLUE;
+
+        case "Park/groen":
+            return Cesium.Color.GREEN;
+
+        case "Wegen":
+            return Cesium.Color.GRAY;
+
+        case "Parkeerplaatsen":
+        case "Parkeerplaatsen overdekt":
+            return Cesium.Color.YELLOW;
+
+        default:
+            return Cesium.Color.WHITE;
+    }
 }
