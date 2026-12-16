@@ -43,7 +43,7 @@ class StatistiekenPaneel extends HTMLElement {
         this.innerHTML = `
         <button
             id="statistieken_knop"
-            class="fixed top-4 left-4 z-50 bg-[#303336] text-[#edffff] border border-[#444] px-3 py-1.5 rounded text-sm font-medium shadow cursor-pointer hover:bg-[#48b] hover:border-[#aef]"
+            class="fixed top-4 right-4 z-50 bg-[#303336] text-[#edffff] border border-[#444] px-3 py-1.5 rounded text-sm font-medium shadow cursor-pointer hover:bg-[#48b] hover:border-[#aef]"
         >
             Statistieken
         </button>
@@ -51,7 +51,7 @@ class StatistiekenPaneel extends HTMLElement {
         // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/aside
         <aside
             id="statistieken_paneel"
-            class="hidden fixed top-16 left-4 z-40 w-[400px] h-[600px] overflow-y-auto bg-[#303336] text-[#edffff] border border-[#444] p-4 rounded shadow-lg"
+            class="hidden fixed top-16 right-4 z-40 w-[400px] h-[600px] overflow-y-auto bg-[#303336] text-[#edffff] border border-[#444] p-4 rounded shadow-lg"
         >
         <section>
     <h2>Doelen</h2>
