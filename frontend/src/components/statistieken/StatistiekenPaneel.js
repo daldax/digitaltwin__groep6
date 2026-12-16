@@ -22,6 +22,7 @@ import {
 // https://javascript.info/custom-elements
 class StatistiekenPaneel extends HTMLElement {
     isOpen = false;
+
     constructor() {
         super();
     }
@@ -95,4 +96,5 @@ class StatistiekenPaneel extends HTMLElement {
     }
 
 }
+
 customElements.define("statistieken-paneel", StatistiekenPaneel);
