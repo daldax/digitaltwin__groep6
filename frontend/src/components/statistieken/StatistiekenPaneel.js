@@ -1,3 +1,23 @@
+import {
+    aantal_inwoners,
+    aantal_inwoners_doel,
+    aantal_werkers,
+    aantal_werkers_doel,
+    natuur_en_groen_procent,
+    natuur_en_groen_procent_doel,
+    bedrijfsgebouwen_procent,
+    bedrijfsgebouwen_procent_doel,
+    aantal_parkeerplekken,
+    aantal_parkeerplekken_doel,
+    vrijstaand_huis_m3,
+    rijtjeshuis_m3,
+    appartementen_m3,
+    bedrijfsgebouwen_m3,
+    totale_kosten,
+    totale_inkomsten,
+    leefbaarheidsscore
+} from "./StatistiekenData.js";
+
 // webcompentent documentation used: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements
 // https://javascript.info/custom-elements
 class StatistiekenPaneel extends HTMLElement {
@@ -13,6 +33,12 @@ class StatistiekenPaneel extends HTMLElement {
     connectedCallback() {
         console.log("Er is een StatistiekenPaneel aangemaakt! :)");
 
+        const totaal_m3 =
+            vrijstaand_huis_m3 +
+            rijtjeshuis_m3 +
+            appartementen_m3 +
+            bedrijfsgebouwen_m3;
+
         this.innerHTML = `
         <button
             id="statistieken_knop"
@@ -26,7 +52,30 @@ class StatistiekenPaneel extends HTMLElement {
             id="statistieken_paneel"
             class="hidden fixed top-16 left-4 z-40 w-[400px] h-[600px] overflow-y-auto bg-[#303336] text-[#edffff] border border-[#444] p-4 rounded shadow-lg"
         >
-            <p>hier komen de statistieken</p>
+        <section>
+    <h2>Doelen</h2>
+    <p>Aantal inwoners: ${aantal_inwoners} (het doel is ${aantal_inwoners_doel})</p>
+    <p>Aantal werkers: ${aantal_werkers} (het doel is ${aantal_werkers_doel})</p>
+    <p>Natuur en groen: ${natuur_en_groen_procent}% (het doel is ${natuur_en_groen_procent_doel}%)</p>
+    <p>Bedrijfsgebouwen: ${bedrijfsgebouwen_procent}% (het doel is maximaal ${bedrijfsgebouwen_procent_doel}%)</p>
+    <p>Aantal parkeerplekken: ${aantal_parkeerplekken} (het doel is ${aantal_parkeerplekken_doel})</p>
+</section>
+<br>
+<section>
+    <h2>Bebouwing (m3)</h2>
+    <p>Vrijstaand huis: ${vrijstaand_huis_m3} m3</p>
+    <p>Rijtjeshuis: ${rijtjeshuis_m3} m3</p>
+    <p>Appartementen: ${appartementen_m3} m3</p>
+    <p>Bedrijfsgebouwen: ${bedrijfsgebouwen_m3} m3</p>
+    <p>Totaal: ${totaal_m3} m3</p>
+</section>
+<br>
+<section>
+    <h2>Geld en Leefbaarheid</h2>
+    <p>Totale kosten: €${totale_kosten}</p>
+    <p>Totale inkomsten: €${totale_inkomsten}</p>
+    <p>Leefbaarheidsscore: ${leefbaarheidsscore}/10</p>
+</section>
         </aside>
     `;
 
