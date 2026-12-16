@@ -1,8 +1,7 @@
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
-import "./components/spring-boot-tester/spring-boot-tester.js";
-import "./components/tailwind-showcase/tailwind-showcase.js";
-window.Cesium = Cesium;
+import "./components/statistieken/StatistiekenPaneel.js";
+
 window.onload = setup;
 
 
