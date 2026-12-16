@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/polygons")
+@RequestMapping("/polygons")
 public class PolygonController {
 
     private final PolygonRepository repository;
