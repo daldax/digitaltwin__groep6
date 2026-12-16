@@ -1,7 +1,7 @@
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./components/statistieken/StatistiekenPaneel.js";
-
+window.Cesium = Cesium;
 window.onload = setup;
 
 
