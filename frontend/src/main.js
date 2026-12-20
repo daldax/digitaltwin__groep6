@@ -100,7 +100,7 @@ function setup() {
 
 }
 
-// callled upon startup. This function places all the objects that have been previously made onto the map.
+// called upon startup. This function places all the objects that have been previously made onto the map.
 async function getDatabaseInfo() {
     const polygons = await getPolygons();
     for (let polygon of polygons) {
@@ -155,10 +155,9 @@ function drawShape(positionData) {
     // For static shapes, use the supplied positions.
     // it checks wether positionData is a Cesium.callback property
     // if its not it goes to the next thing.
-    // there it asks if psitionData is already an cesium.polygonHierarchy
+    // there it asks if positionData is already an cesium.polygonHierarchy
     //if no, it makes it one
     let hierarchy;
-
     if (positionData instanceof Cesium.CallbackProperty) {
         hierarchy = positionData;
     } else if (positionData instanceof Cesium.PolygonHierarchy) {
@@ -176,28 +175,62 @@ function drawShape(positionData) {
         }
     });
 }
+
 // This is the main makeroad function. it receives the total data
-// the idea is that eventually we can use the i to go through all positions and not just the last two.
-// THIS FUNCTION IS A WORK IN PROGRESS
+//to do this we use a little trick as with a normal polygon it does this:
+// 1 -> 2 -> 3 -> 4 -> 1
+// see how point 4 connects to point 1? that is what messes up roads.
+// So what we do now if seperate the output of makeRoadPointToPoint.
+//
+// it outputs 1Left and 1Right (it already did this, thats what makes the road wide) but now we seperate the two.
+// this makes it so we now go:
+// 1Left -> 2Left -> 3Left - > 4Left (And then in reverse so its in order) -> 4Right -> 3Right -> 2Right -> 1Right -> 1Left
 function makeRoad(positionData) {
+    let result = [];
 
-    let i = 0;
-    let p1 = positionData[positionData.length - (i + 1)];
-    let p2 = positionData[positionData.length - (i + 2)];
+    // needed to close the loop proper
+    let leftPositions = [];
+    let rightPositions = [];
 
-    let p1latlon = cartesianToLatLonForRoads(p1);
-    let p2latlon = cartesianToLatLonForRoads(p2);
+    for (let i = 0; i < (positionData.length - 1); i++) {
 
-    let newPositionDataInLatLon = makeRoadPointToPoint(p1latlon, p2latlon, 5);
+        let p1 = cartesianToLatLonForRoads(positionData[i]);
+        let p2 = cartesianToLatLonForRoads(positionData[i + 1]);
 
-    let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
+        let newPositionDataInLatLon = makeRoadPointToPoint(p1, p2, 5);
 
-    return newPositionData;
+        // Check whether the segment produced four corners
+        // THIS IS NECESARRY
+        // road break without this as it throws an error that crashes cesium
+        // a non cartesian value can sneak in, and this is it's catcher
+        if (newPositionDataInLatLon.length !== 4) {
+            continue;
+        }
+
+        let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
+
+        // Collect the left side in drawing order
+        leftPositions.push(newPositionData[0]);
+        leftPositions.push(newPositionData[1]);
+
+        // Collect the right side in drawing order
+        rightPositions.push(newPositionData[3]);
+        rightPositions.push(newPositionData[2]);
+    }
+
+    // the dots adds each individual element of the lists
+    // follow the left side forward, then right side backwards
+    result = [
+        ...leftPositions,
+        ...rightPositions.reverse()
+    ];
+
+
+    return result;
 }
 
 // This is the point to point for the roads.
-// so this function could be called multiple times eventually, but that isnt implemented yet
-//this takes the two last point (p1 and p2) and the width in meters
+// this takes the two last point (p1 and p2) and the width in meters
 // this this calculates the perpendicular line between the two points, expands a little in that direction (width meters), and then returns that
 function makeRoadPointToPoint(p1, p2, widthMeters) {
     const lon1 = p1.lon;
