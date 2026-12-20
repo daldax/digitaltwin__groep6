@@ -2,9 +2,10 @@ import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import "./components/spring-boot-tester/spring-boot-tester.js";
 import "./components/tailwind-showcase/tailwind-showcase.js";
+import { PolygonManager } from './polygons/PolygonManager.js';
+
 window.Cesium = Cesium;
 window.onload = setup;
-
 
 var measure;
 var viewer;
@@ -44,36 +45,11 @@ function setup() {
     //Improves tile quality
     viewer.scene.globe.maximumScreenSpaceError = 1;
 
+    const polygonManager = new PolygonManager(Cesium);
+
     // Gets stuff out of the database for polygons
     getDatabaseInfo().then(r => {} );
 
-    // console.log(viewer.scene.globe.maximumScreenSpaceError);
-
-    const condo1 = createBox(200, 300, 50, 40, 70, 0, "/demo_stuff/building_tex.jpg");
-    measure = createBox(0, 0, 3, 3, 30, 0, Cesium.Color.RED);
-
-    var carX = 230;
-    var carY = 78;
-
-    const car = createBox(carX, carY, 5, 2, 1.5, 0, Cesium.Color.BLUE);
-
-    function moveCar() {
-        carX++;
-        carY += 0.35;
-        moveEntity(car, carX, carY);
-        setTimeout(() => {
-            moveCar();
-        }, 150);
-    }
-
-    moveCar();
-
-    createPolygonFromXYs([
-        [250, 72], //linksonder-onder
-        [230, 85], //linksonder-boven
-        [510, 185], //midden-links-boven
-        [520, 175] //midden-links-onder
-    ], Cesium.Color.WHITE);
 
     const redPolygon = viewer.entities.add({
         name: "Spoordok",
@@ -91,11 +67,7 @@ function setup() {
         },
     });
 
-    createModel("/demo_stuff/Cesium_Man.glb", latlonFromXY(220, 70), 0);
-
-    createModel("/demo_stuff/strange_building.glb", latlonFromXY(240, 70), 0);
-
-    setupInputActions();
+    setupInputActions(polygonManager);
 
 
 }
@@ -176,117 +148,7 @@ function drawShape(positionData) {
     });
 }
 
-// This is the main makeroad function. it receives the total data
-//to do this we use a little trick as with a normal polygon it does this:
-// 1 -> 2 -> 3 -> 4 -> 1
-// see how point 4 connects to point 1? that is what messes up roads.
-// So what we do now if seperate the output of makeRoadPointToPoint.
-//
-// it outputs 1Left and 1Right (it already did this, thats what makes the road wide) but now we seperate the two.
-// this makes it so we now go:
-// 1Left -> 2Left -> 3Left - > 4Left (And then in reverse so its in order) -> 4Right -> 3Right -> 2Right -> 1Right -> 1Left
-function makeRoad(positionData) {
-    let result = [];
-
-    // needed to close the loop proper
-    let leftPositions = [];
-    let rightPositions = [];
-
-    for (let i = 0; i < (positionData.length - 1); i++) {
-
-        let p1 = cartesianToLatLonForRoads(positionData[i]);
-        let p2 = cartesianToLatLonForRoads(positionData[i + 1]);
-
-        let newPositionDataInLatLon = makeRoadPointToPoint(p1, p2, 5);
-
-        // Check whether the segment produced four corners
-        // THIS IS NECESARRY
-        // road break without this as it throws an error that crashes cesium
-        // a non cartesian value can sneak in, and this is it's catcher
-        if (newPositionDataInLatLon.length !== 4) {
-            continue;
-        }
-
-        let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
-
-        // Collect the left side in drawing order
-        leftPositions.push(newPositionData[0]);
-        leftPositions.push(newPositionData[1]);
-
-        // Collect the right side in drawing order
-        rightPositions.push(newPositionData[3]);
-        rightPositions.push(newPositionData[2]);
-    }
-
-    // the dots adds each individual element of the lists
-    // follow the left side forward, then right side backwards
-    result = [
-        ...leftPositions,
-        ...rightPositions.reverse()
-    ];
-
-
-    return result;
-}
-
-// This is the point to point for the roads.
-// this takes the two last point (p1 and p2) and the width in meters
-// this this calculates the perpendicular line between the two points, expands a little in that direction (width meters), and then returns that
-function makeRoadPointToPoint(p1, p2, widthMeters) {
-    const lon1 = p1.lon;
-    const lat1 = p1.lat;
-
-    const lon2 = p2.lon;
-    const lat2 = p2.lat;
-
-    const lat = (lat1 + lat2) / 2 * Math.PI / 180;
-
-    // Convert coordinates to approximate meters
-    const dx = (lon2 - lon1) * 111320 * Math.cos(lat);
-    const dy = (lat2 - lat1) * 111320;
-
-    const length = Math.sqrt(dx * dx + dy * dy);
-
-    if (length === 0) return [];
-
-    // Calculate perpendicular offset in meters
-    const offsetX = (-dy / length) * widthMeters / 2;
-    const offsetY = (dx / length) * widthMeters / 2;
-
-    // Convert meter offsets back to degrees
-    const offsetLon = offsetX / (111320 * Math.cos(lat));
-    const offsetLat = offsetY / 111320;
-
-    return [
-        [lon1 + offsetLon, lat1 + offsetLat],
-        [lon2 + offsetLon, lat2 + offsetLat],
-        [lon2 - offsetLon, lat2 - offsetLat],
-        [lon1 - offsetLon, lat1 - offsetLat]
-    ];
-}
-
-// Simple Longitude and Latitude to cartesian.
-// take [longitude, latitude] as input and gives it back the same way but in cartesian.
-function latLonToCartesian(Points) {
-    const [longitude, latitude] = Points;
-
-    return Cesium.Cartesian3.fromDegrees(longitude, latitude);
-}
-
-// the normal cartesiatolatlon doesnt work for the roads, and so this one was made
-function cartesianToLatLonForRoads(cartesian) {
-    const cartographic =
-        Cesium.Cartographic.fromCartesian(cartesian);
-
-    if (!cartographic) return null;
-
-    return {
-        lat: Cesium.Math.toDegrees(cartographic.latitude),
-        lon: Cesium.Math.toDegrees(cartographic.longitude)
-    };
-}
-
-function setupInputActions() {
+function setupInputActions(polygonManager) {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
         Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
@@ -318,7 +180,7 @@ function setupInputActions() {
 
                     // Dynamic road preview
                     if (window.selectedObjectType === "Wegen") {
-                        const roadPositions = makeRoad(activeShapePoints);
+                        const roadPositions = polygonManager.makeRoad(activeShapePoints);
 
                         return new Cesium.PolygonHierarchy(roadPositions);
                     }
@@ -414,7 +276,7 @@ function setupInputActions() {
 
         // Only generate the road when drawing is finished.
         if (type === "Wegen") {
-            finalPositions = makeRoad(finalPositions);
+            finalPositions = polygonManager.makeRoad(finalPositions);
         }
 
         // Remove the dynamic drawing
@@ -449,147 +311,6 @@ function setupInputActions() {
     }, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
 }
 
-// x = verplaatsing in meters noord (+) / zuid (-)
-// y = verplaatsing in meters oost (+) / west (-)
-// top_right_lat = referentie-latitude (graden)
-// top_left_lon = referentie-longitude (graden)
-
-const top_right_lat = 5.77465380114684;
-const top_left_lon = 53.194528716741345;
-
-function latlonFromXY(xMeters, yMeters) {
-    // gemiddelde meters per graad latitude ~111320
-    const metersPerDegLat = 111320.0;
-
-    // bereken nieuwe latitude (in graden)
-    const newLat = top_right_lat + (xMeters / metersPerDegLat);
-
-    // meters per graad longitude = ~111320 * cos(latitude_in_radians)
-    const latRad = newLat * Math.PI / 180.0;
-    const metersPerDegLon = 111320.0 * Math.cos(latRad);
-
-    // voorkom deling door 0 vlak bij polen
-    const newLon = top_left_lon + (yMeters / (metersPerDegLon || 1e-9));
-
-    return { lat: newLat, lon: newLon };
-}
-
-var _box = 1;
-
-//Color kan ook een pad zijn naar een afbeelding
-//Let wel op dat afbeeldingen niet via UV-mapping gaan, en dat de afbeelding
-//dus op elk vlak herhaald zal worden. Dit ziet er niet super uit.
-//De oplossing is om een eigen model te maken met textures. Dit kan vrij
-//simpel via Blender. Zie de volgende tutorial: https://www.youtube.com/watch?v=mURA2g1rOSc
-function createBox(x, y, width, depth, height, rotation, color) {
-    const cords = latlonFromXY(x, y);
-    return createBoxLatLon(cords, width, depth, height, rotation, color);
-}
-
-function createBoxLatLon(cords, width, depth, height, rotation, color) {
-    return viewer.entities.add({
-        name: "Box_" + _box++,
-        position: Cesium.Cartesian3.fromDegrees(cords.lat, cords.lon, height / 2.0),
-        box: {
-            dimensions: new Cesium.Cartesian3(width, depth, height),
-            material: color
-        }
-    });
-}
-
-function createBoxXYZ(position, width, depth, height, rotation, color) {
-    return viewer.entities.add({
-        name: "Box_" + _box++,
-        position: position,
-        box: {
-            dimensions: new Cesium.Cartesian3(width, depth, height),
-            material: color,
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND //IMPORTANT
-        }
-    });
-}
-
-function moveEntity(entity, x, y) {
-    const cords = latlonFromXY(x, y);
-    entity.position = Cesium.Cartesian3.fromDegrees(cords.lat, cords.lon, entity.box.dimensions._value.z);
-}
-
-var _polygon = 1;
-
-function createPolygonFromXYs(xyArray, color) {
-    var degreeArray = [];
-    xyArray.forEach(element => {
-        const cords = latlonFromXY(element[0], element[1]);
-        degreeArray.push(cords.lat);
-        degreeArray.push(cords.lon);
-    });
-
-    const redPolygon = viewer.entities.add({
-        name: "Polygon_" + _polygon++,
-        polygon: {
-            hierarchy: Cesium.Cartesian3.fromDegreesArray(degreeArray),
-            material: color,
-        },
-    });
-}
-
-//Werkt alleen met glTF modellen!
-//Als je OBJ-modellen wilt laden, moet je ze eerst naar glTF converten. Dit kan met Blender,
-//maar ook via de volgende tool van Cesium: https://github.com/CesiumGS/obj2gltf
-//!Let op bij gebruik van Blender! 3D-modellen die als .blend bestand worden opgeslagen kunnen
-//embedded Python-code bevatten. Pas op dat dit niet tijdens het openen automatisch uitgevoerd
-//wordt, want dit is een bekende attack vector voor exploits, etc.
-function createModel(url, position, height) {
-
-    const full_position = Cesium.Cartesian3.fromDegrees(
-        position.lat,
-        position.lon,
-        height
-    );
-
-    const heading = Cesium.Math.toRadians(135);
-    const pitch = 0;
-    const roll = 0;
-    const hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
-    const orientation = Cesium.Transforms.headingPitchRollQuaternion(
-        full_position,
-        hpr,
-    );
-
-    const entity = viewer.entities.add({
-        name: url,
-        position: full_position,
-        orientation: orientation,
-        model: {
-            uri: url,
-            minimumPixelSize: 128,
-            maximumScale: 1,
-        },
-    });
-    viewer.trackedEntity = entity;
-}
-
-// Function to convert Cartesian coordinates to latitude and longitude
-function cartesianToLatLon(cartesianPosition) {
-    const cartographic = Cesium.Cartographic.fromCartesian(cartesianPosition);
-    // Convert radians to degrees
-    const lon = cartographic.longitude;
-    const lat = cartographic.latitude;
-
-    return { lat, lon };
-}
-
-// Define grid size
-const gridSize = 1.1; // Adjust this to your desired grid size
-
-// Function to snap coordinates to the grid
-function snapToGrid(position) {
-    const snappedX = Math.round(position.x / gridSize) * gridSize;
-    const snappedZ = Math.round(position.z / gridSize) * gridSize;
-
-    return new Cesium.Cartesian3(snappedX, position.y, snappedZ);
-}
-
 function handleMouseClick(event) {
     const mousePosition = new Cesium.Cartesian2(event.clientX, event.clientY);
     //const ray = viewer.camera.getPickRay(mousePosition);
@@ -601,15 +322,6 @@ function handleMouseClick(event) {
 
         createBoxXYZ(snappedPosition, 1, 1, 1, 0, Cesium.Color.RED);
     }
-}
-
-function create3DObject(basePolygon, height) {
-    if (basePolygon.polygon.extrudedHeight == undefined) {
-        basePolygon.polygon.extrudedHeight = height;
-    }
-
-    //Deze extrudedHeight komt heel goed van pas
-    basePolygon.polygon.extrudedHeight *= 1.5;
 }
 
 //This function gets the minimum height corresponding to a certain polygon type.
