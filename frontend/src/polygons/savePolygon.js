@@ -33,7 +33,7 @@ window.savePolygon = function (positions, height) {
     };
 
     // a POST request to the backend to save the polygon
-    return fetch("http://localhost:8080/api/polygons", {
+    return fetch("/api/polygons", {
         method: "POST",
         // makes the backend know it's a JSON
         headers: {

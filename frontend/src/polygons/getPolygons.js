@@ -3,7 +3,7 @@ window.getPolygons = async function() {
     try {
 
         // get request to get polygons
-        const response = await fetch("http://localhost:8080/api/polygons");
+        const response = await fetch("/api/polygons");
 
         // check if successful
         if (!response.ok) {
