@@ -3,6 +3,7 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import { PolygonManager } from './polygons/PolygonManager.js';
 import "./components/statistieken/StatistiekenPaneel.js";
 import "./components/Buildings/BuildingOverlay.js";
+import "./components/Buildings/BuildingCancel.js";
 
 window.Cesium = Cesium;
 window.onload = setup;
@@ -120,7 +121,6 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 // Not the database version, this is for user drawing
 function drawShape(positionData) {
     const type = selectedBuilding;
-
     const color = getColorByType(type);
     const minimumHeight = getMinimumHeight(type);
 
@@ -291,7 +291,7 @@ function setupInputActions(polygonManager) {
         // Send coordinates to Spring Boot.
         // If it succeeds it logs that its saved.
         //If it fails it gives the error message.
-        savePolygon(finalPositions, minimumHeight)
+        savePolygon(finalPositions, minimumHeight, selectedBuilding)
             .then(data => console.log("Polygon saved!", data))
             .catch(error => console.error("Save failed:", error));
 
@@ -380,7 +380,12 @@ function getColorByType(type) {
     }
 }
 
-// this listends to the building panel to see what is selected
+// this listens to the building panel to see what is selected
 document.addEventListener("building-selected", (event) => {
     selectedBuilding = event.detail.id;
+});
+
+// this listens to the cancel button
+document.addEventListener("building-cancelled", (event) => {
+
 });

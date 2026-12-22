@@ -1,6 +1,6 @@
 // saves a polygon to the database
 // it uses the positions of the polygon and its height
-window.savePolygon = function (positions, height) {
+window.savePolygon = function (positions, height, type) {
 
     // This is to save polygon coordinates
     const points = [];
@@ -29,7 +29,7 @@ window.savePolygon = function (positions, height) {
     const polygonData = {
         points: points,
         height: height,
-        type: window.selectedObjectType
+        type: type
     };
 
     // a POST request to the backend to save the polygon

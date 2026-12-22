@@ -12,6 +12,30 @@ responsible for the styling of the building panel
     color: #edffff;
 }
 
+.cancel_overlay {
+    position: fixed;
+    top: 16px;
+    left: 170px;
+    z-index: 50;
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    font-family: sans-serif;
+    color: #edffff;
+}
+
+.cancel_button {
+    width: auto;
+    padding: 10px 14px;
+    background: #303336;
+    color: #edffff;
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
 .building-toggle {
     display: inline-flex;
     align-items: center;
