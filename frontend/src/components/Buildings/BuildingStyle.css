@@ -1,0 +1,102 @@
+/*
+responsible for the styling of the building panel
+*/
+.building-overlay {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 50;
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    font-family: sans-serif;
+    color: #edffff;
+}
+
+.building-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #303336;
+    color: #edffff;
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.building-toggle:hover {
+    background: #41474b;
+    border-color: #8adfff;
+}
+
+.building-toggle .arrow {
+    transition: transform 0.2s;
+}
+
+.building-toggle[aria-expanded="true"] .arrow {
+    transform: rotate(180deg);
+}
+
+.building-panel {
+    margin-top: 8px;
+    padding: 12px;
+    background: #303336;
+    border: 1px solid #555;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 7px;
+}
+
+.building-panel[hidden] {
+    display: none;
+}
+
+.pickable {
+    width: auto;
+    padding: 8px 11px;
+    background: #41474b;
+    color: #edffff;
+    border: 1px solid #555;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.pickable:hover {
+    background: #28647c;
+    border-color: #8adfff;
+}
+
+.pickable.active {
+    background: #176b87;
+    border-color: #8adfff;
+    color: white;
+}
+
+.building-heading {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: #aab8bf;
+    margin-bottom: 3px;
+}
+
+@media (max-width: 400px) {
+    .building-panel {
+        grid-template-columns: 1fr;
+        width: max-content;
+        max-width: calc(100vw - 60px);
+    }
+
+    .pickable {
+        width: 100%;
+    }
+}

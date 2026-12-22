@@ -1,14 +1,15 @@
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
-import "./components/spring-boot-tester/spring-boot-tester.js";
-import "./components/tailwind-showcase/tailwind-showcase.js";
 import { PolygonManager } from './polygons/PolygonManager.js';
+import "./components/statistieken/StatistiekenPaneel.js";
+import "./components/Buildings/BuildingOverlay.js";
 
 window.Cesium = Cesium;
 window.onload = setup;
 
 var measure;
 var viewer;
+let selectedBuilding = "Vrijstaand huis";
 
 function setup() {
 
@@ -118,7 +119,7 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 // This draws a shape
 // Not the database version, this is for user drawing
 function drawShape(positionData) {
-    const type = window.selectedObjectType;
+    const type = selectedBuilding;
 
     const color = getColorByType(type);
     const minimumHeight = getMinimumHeight(type);
@@ -179,7 +180,7 @@ function setupInputActions(polygonManager) {
                 const dynamicPositions = new Cesium.CallbackProperty(function () {
 
                     // Dynamic road preview
-                    if (window.selectedObjectType === "Wegen") {
+                    if (selectedBuilding === "Wegen") {
                         const roadPositions = polygonManager.makeRoad(activeShapePoints);
 
                         return new Cesium.PolygonHierarchy(roadPositions);
@@ -255,7 +256,7 @@ function setupInputActions(polygonManager) {
          "Vrijstaand huis"
          "Bedrijfsgebouw"
          */
-        const type = window.selectedObjectType;
+        const type = selectedBuilding;
 
         /*
          Gets the minimum required height for the selected polygon type.
@@ -378,3 +379,8 @@ function getColorByType(type) {
             return Cesium.Color.WHITE;
     }
 }
+
+// this listends to the building panel to see what is selected
+document.addEventListener("building-selected", (event) => {
+    selectedBuilding = event.detail.id;
+});
