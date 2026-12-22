@@ -22,7 +22,7 @@ class BuildingCancel extends HTMLElement {
 
         this.innerHTML = `
             <div class="cancel_overlay">
-                <button class="cancel_button">
+                <button id="cancel_button" class="cancel_button" type="button">
                     annuleer gebouw
                 </button> 
             </div>    

@@ -10,7 +10,17 @@ window.onload = setup;
 
 var measure;
 var viewer;
-let selectedBuilding = "Vrijstaand huis";
+
+//these are needed up here for the cancel button
+let activeShapePoints = [];
+let activeShape;
+let floatingPoint;
+
+//this saves all the world point (the blue dots)
+const createdPoints = [];
+
+//initailizes the selectedBuilding so that the user starts of drawing of this type
+let selectedBuilding = "";
 
 function setup() {
 
@@ -103,6 +113,7 @@ function shapeFromDatabase(polygon) {
     return shape;
 }
 
+// Makes the blue dots where a user presses
 function createPoint(worldPosition) {
     const point = viewer.entities.add({
         position: worldPosition,
@@ -112,7 +123,18 @@ function createPoint(worldPosition) {
             heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         },
     });
+
+    createdPoints.push(point);
     return point;
+}
+
+// removes all blue dots
+function removeAllPoints() {
+    createdPoints.forEach(point => {
+        viewer.entities.remove(point);
+    });
+
+    createdPoints.length = 0;
 }
 
 let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hiervoor maakt.
@@ -153,16 +175,6 @@ function setupInputActions(polygonManager) {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
         Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
-
-    //Deze variabelen worden binnen deze functie gedeclareerd. Dit is vreemd, want je zou zeggen dat
-    //wanneer de functie voorbij is, de variabelen uit het geheugen worden verwijderd. Dit is in dit
-    //geval niet zo, omdat de variabelen worden gebruikt in de inline functies hieronder. Daardoor
-    //blijven ze bestaan. Op zich is dit handig, omdat de variabelen nu niet vanuit de globale
-    //scope bereikbaar zijn. Wel moet je letten op leesbaarheid. Soms is het handiger om de variabelen
-    //wel globaal te zetten.
-    let activeShapePoints = [];
-    let activeShape;
-    let floatingPoint;
 
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas);
 
@@ -306,6 +318,7 @@ function setupInputActions(polygonManager) {
         floatingPoint = undefined;
         activeShape = undefined;
         activeShapePoints = [];
+        removeAllPoints();
     }
     handler.setInputAction(function (event) {
         terminateShape();
@@ -388,4 +401,17 @@ document.addEventListener("building-selected", (event) => {
 // this listens to the cancel button
 document.addEventListener("building-cancelled", (event) => {
 
+    // these two are needed here to manually stop the dynamic drawing.
+    if (activeShape) {
+        viewer.entities.remove(activeShape);
+    }
+
+    if (floatingPoint) {
+        viewer.entities.remove(floatingPoint);
+    }
+
+    floatingPoint = undefined;
+    activeShape = undefined;
+    activeShapePoints = [];
+    removeAllPoints();
 });
