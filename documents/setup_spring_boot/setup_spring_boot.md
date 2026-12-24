@@ -41,6 +41,6 @@ Now we are going to set the environment variables that will be used inside sprin
 
 ![10.png](images/10.png)
 
-12. It should now all work!!! Do make sure you have atleast **MariaDB** container running.
+12. It should now all work!!! Do make sure you have atleast **Postgres** container running.
 
 ![11.png](images/11.png)
