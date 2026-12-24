@@ -60,7 +60,7 @@ When asking, say what you want to change, why, and what could break.
 | --- | --- | --- |
 | Backend language and runtime | Java 21; Spring Boot 4.x | Java application that provides the project’s server-side functionality. The Maven project targets Java 21. |
 | Backend web/​API | Spring MVC | Handles HTTP requests and provides the web/​API layer within the Spring Boot application. |
-| Backend persistence | Spring Data JPA; Hibernate; PostgreSQL JDBC Driver | JPA-based data access and ORM, connecting the application to PostgreSQL. Hibernate schema behavior is configured in `backend/src/main/resources/application.yaml`. |
+| Backend persistence | Spring Data JPA; Hibernate; PostgreSQL JDBC Driver; PostGIS | JPA-based data access and ORM, connecting the application to PostgreSQL, which uses the PostGIS extension for geospatial data. Hibernate schema behavior is configured in `backend/src/main/resources/application.yaml`. |
 | Backend build | Maven 3.x; Maven Wrapper 3.x | Defines dependencies and builds/​runs the backend project from `backend/pom.xml`. |
 | Frontend language and structure | JavaScript ES modules; HTML; CSS | Browser-side application code and page structure, with its entry point in `frontend/src/main.js`. |
 | Frontend development/​build | Vite 8.x | Serves the frontend during development and bundles it for production. The Vite configuration uses port `5173` and proxies `/​api` requests to the backend. |
