@@ -15,7 +15,7 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      - mariadb
+      - postgres
 
   postgres:
     image: postgis/postgis:19-3.7-alpine # postgresql with postgis pre-installed. Running on alpine (smaller footprint)
