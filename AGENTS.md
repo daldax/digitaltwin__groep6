@@ -60,11 +60,11 @@ When asking, say what you want to change, why, and what could break.
 | --- | --- | --- |
 | Backend language and runtime | Java 21; Spring Boot 4.x | Java application that provides the project’s server-side functionality. The Maven project targets Java 21. |
 | Backend web/​API | Spring MVC | Handles HTTP requests and provides the web/​API layer within the Spring Boot application. |
-| Backend persistence | Spring Data JPA; Hibernate; MariaDB Connector/​J 4.x | JPA-based data access and ORM, connecting the application to MariaDB. Hibernate schema behavior is configured in [`backend/​src/​main/​application.​yaml`](idea://file/backend%2Fsrc%2Fmain%2Fapplication.yaml). |
-| Backend build | Maven 3.x; Maven Wrapper 3.x | Defines dependencies and builds/​runs the backend project from [`backend/​pom.​xml`](idea://file/backend%2Fpom.xml). |
-| Frontend language and structure | JavaScript ES modules; HTML; CSS | Browser-side application code and page structure, with its entry point in [`frontend/​src/​main.​js`](idea://file/frontend%2Fsrc%2Fmain.js). |
+| Backend persistence | Spring Data JPA; Hibernate; PostgreSQL JDBC Driver | JPA-based data access and ORM, connecting the application to PostgreSQL. Hibernate schema behavior is configured in `backend/src/main/resources/application.yaml`. |
+| Backend build | Maven 3.x; Maven Wrapper 3.x | Defines dependencies and builds/​runs the backend project from `backend/pom.xml`. |
+| Frontend language and structure | JavaScript ES modules; HTML; CSS | Browser-side application code and page structure, with its entry point in `frontend/src/main.js`. |
 | Frontend development/​build | Vite 8.x | Serves the frontend during development and bundles it for production. The Vite configuration uses port `5173` and proxies `/​api` requests to the backend. |
-| Frontend styling | Tailwind CSS 4.x; `@tailwindcss/​vite` | Provides utility-based styling and integrates Tailwind with Vite; Tailwind is imported from [`frontend/​src/​style.​css`](idea://file/frontend%2Fsrc%2Fstyle.css). |
+| Frontend styling | Tailwind CSS 4.x; `@tailwindcss/​vite` | Provides utility-based styling and integrates Tailwind with Vite; Tailwind is imported from `frontend/src/style.css`. |
 | Frontend 3D map | CesiumJS 1.x; OpenStreetMap imagery | Cesium provides the browser’s 3D geospatial visualization; OpenStreetMap supplies map imagery. |
-| Supporting runtime and services | [Node.​js](Node.js) 22.x; MariaDB 12.x; Docker Compose | [Node.​js](Node.js) runs the frontend tooling; MariaDB is the relational database; Compose describes local and production service layouts. |
+| Supporting runtime and services | Node.js 22.x; PostgreSQL; Docker Compose | Node.js runs the frontend tooling; PostgreSQL is the relational database; Compose describes local and production service layouts. |
 | Mentioned, not currently configured as active services | Ollama; Nginx | Referenced as planned or TODO items, rather than configured active integrations/​services. |
