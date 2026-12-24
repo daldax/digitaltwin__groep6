@@ -1,8 +1,8 @@
 
 package com.digitaltwin_test2.service;
 
-import com.digitaltwin_test2.dto.OllamaChatResponse;
-import com.digitaltwin_test2.dto.OllamaModelsResponse;
+import com.digitaltwin_test2.DTO.OllamaChatResponse;
+import com.digitaltwin_test2.DTO.OllamaModelsResponse;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

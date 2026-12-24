@@ -2,7 +2,7 @@
 package com.digitaltwin_test2.controllers;
 
 import com.digitaltwin_test2.service.AiService;
-import com.digitaltwin_test2.dto.ChatRequest;
+import com.digitaltwin_test2.DTO.ChatRequest;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
