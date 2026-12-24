@@ -18,7 +18,7 @@ services:
       - mariadb
 
   postgres:
-    image: postgres:19
+    image: postgis/postgis:19-3.7-alpine # postgresql with postgis pre-installed. Running on alpine (smaller footprint)
     container_name: postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
