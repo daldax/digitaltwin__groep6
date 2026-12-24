@@ -34,5 +34,5 @@ Let op: vaak is er nog wel een local branch op je eigen machine, het is handig o
 - feature/[userstorie id uit jira] -> voor het uitwerken van een nieuwe user storie.
   voorbeeld: feature/SCRUM-5
 - fix/[toepasselijke naam of userstorie id uit jira] -> voor als je een fout aan het fixen bent. Het is niet zo dat als je een bug tegen komt terwijl je een user storie aan het uitwerken bent dat je dan gelijk een nieuwe branch hoeft aan te maken als dat te veel gedoe veroorzaakt.
-  Voorbeeld: fix/karel-anker-bug-fixen
+  Voorbeeld: fix/hele-stomme-bug-fixen
  
