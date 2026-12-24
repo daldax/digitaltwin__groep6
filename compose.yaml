@@ -17,18 +17,17 @@ services:
     depends_on:
       - mariadb
 
-  mariadb:
-    image: mariadb:12.3 # LTS
-    container_name: mariadb
+  postgres:
+    image: postgres:19
+    container_name: postgres
     environment:
-      MARIADB_USER: ${MARIADB_USER}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
-      MARIADB_RANDOM_ROOT_PASSWORD: "1" # Generates a random root password. We won't be needing root access in this project but its still good practice to set a root password.
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "3307:3306"
+      - "3307:5432"
     volumes:
-      - ./backend/docker/mariadb/data:/var/lib/mysql
+      - ./backend/docker/postgres/data:/var/lib/postgresql
 
   # TODO: Ollama service
 
