@@ -112,7 +112,7 @@ class BuildingDetails extends HTMLElement {
         const minimumHeight = this.polygonManager.getMinimumHeight(this.selectedBuildingType);
 
         //for things whose height can't be changer
-        const fixedTypes = ["Wegen", "Park/groen", "Parkeerplaatsen overdekt"];
+        const fixedTypes = ["Wegen", "Park/groen", "Parkeerplaatsen"];
 
         const isFixedHeight = fixedTypes.includes(this.selectedBuildingType);
 
@@ -158,7 +158,7 @@ class BuildingDetails extends HTMLElement {
 
         let height = Number(this.heightInput.value);
 
-        if (!Number.isNaN(height)) {
+        if (Number.isNaN(height)) {
             return;
         }
 

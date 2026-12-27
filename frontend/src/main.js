@@ -24,6 +24,7 @@ const createdPoints = [];
 
 //initializes the selectedBuilding so that the user starts of drawing of this type
 let selectedBuilding = "";
+let height = 10;
 
 function setup() {
 
@@ -145,7 +146,6 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 function drawShape(positionData) {
     const type = selectedBuilding;
     const color = polygonManager.getColorByType(type);
-    const minimumHeight = polygonManager.getMinimumHeight(type);
 
     // Keep dynamic positions dynamic.
     // For static shapes, use the supplied positions.
@@ -167,7 +167,7 @@ function drawShape(positionData) {
             hierarchy: hierarchy,
             material: color.withAlpha(0.7),
             height: 0,
-            extrudedHeight: minimumHeight
+            extrudedHeight: height
         }
     });
 }
@@ -276,7 +276,7 @@ function setupInputActions() {
          The minimum height determines how tall the polygon must be.
          It must ALWAYS be at least 1.
          */
-        const minimumHeight = polygonManager.getMinimumHeight(type)
+        const Height = height;
 
         //This is where the cursor currently is, and so it does not belong to the final shape.
         activeShapePoints.pop();
@@ -304,7 +304,7 @@ function setupInputActions() {
         // Send coordinates to Spring Boot.
         // If it succeeds it logs that its saved.
         //If it fails it gives the error message.
-        savePolygon(finalPositions, minimumHeight, selectedBuilding)
+        savePolygon(finalPositions, Height, selectedBuilding)
             .then(data => console.log("Polygon saved!", data))
             .catch(error => console.error("Save failed:", error));
 
@@ -339,7 +339,7 @@ function handleMouseClick(event) {
     }
 }
 
-// this listens to the building panel to see what is selected
+// this listens to the building panel to see what type is selected
 document.addEventListener("building-selected", (event) => {
     selectedBuilding = event.detail.id;
 });
@@ -363,6 +363,10 @@ document.addEventListener("building-cancelled", (event) => {
 });
 
 document.addEventListener("height-changed", (event) => {
+    height = event.detail.height;
 
-    const height = event.detail.height;
+    // this bit is to update the currently drawn polygon
+    if (activeShape && activeShape.polygon) {
+        activeShape.polygon.extrudedHeight = height;
+    }
 });
