@@ -1,4 +1,4 @@
-package com.digitaltwin_test2.dto;
+package com.digitaltwin_test2.DTO;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

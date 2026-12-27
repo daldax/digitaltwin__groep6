@@ -1,7 +1,7 @@
 # digitaltwin__groep6
 
 ## Folder structure
-- `backend/` — Everything running in the backend. Spring Boot, MariaDB, Ollama. 
+- `backend/` — Everything running in the backend. Spring Boot, Postgres, Ollama. 
 - `frontend/` — Frontend web application build with Vite. Vite and nginx configuration.
 - `documents/` — Project documentation
 - `compose-dev.yaml` — Docker Compose configuration for the development environment.
@@ -20,9 +20,9 @@ Here is list of all services and how to access them on the host-machine while de
 <br> Adress: [localhost:8080](http://localhost:8080)
 <br> How to access: Inside JavaScript code: through the proxy set in the `vite.config.js` file. This means you can access it directly inside JavaScript code by using: `/api/[url mapped inside Spring Boot]`. <br>When you want to test end-points you could use something like [postman](https://www.postman.com/product/api-client/). Then you would just use the given address above.
 
-**MariaDB**
-<br> Adress: [localhost:3306](http://localhost:3306)
-<br> How to access: A database management tool like MySQL workbench. The username and password are in [.env.dev](.env.dev).
+**Postgres**
+<br> Adress: [localhost:3307](http://localhost:3307)
+<br> How to access: A database management tool like DBeaver. The username and password are in [.env.dev](.env.dev).
 
 **Ollama** 
 <br>TODO 

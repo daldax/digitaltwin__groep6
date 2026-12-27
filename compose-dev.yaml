@@ -14,10 +14,10 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway" # Pass the host machine to the container, naming it host.docker.internal, used for proxy. (this is strictly for development purposes and shouldnt be done in a real prod env)
 
-  mariadb:
+  postgres:
     extends:
       file: compose.yaml
-      service: mariadb
+      service: postgres
 
 
   #TODO: include ollama service from compose.yaml
