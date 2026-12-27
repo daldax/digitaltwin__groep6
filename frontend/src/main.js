@@ -4,12 +4,15 @@ import { PolygonManager } from './polygons/PolygonManager.js';
 import "./components/statistieken/StatistiekenPaneel.js";
 import "./components/Buildings/BuildingOverlay.js";
 import "./components/Buildings/BuildingCancel.js";
+import "./components/Buildings/BuildingDetails.js";
 
 window.Cesium = Cesium;
 window.onload = setup;
 
 var measure;
 var viewer;
+
+const polygonManager = new PolygonManager(Cesium);
 
 //these are needed up here for the cancel button
 let activeShapePoints = [];
@@ -19,7 +22,7 @@ let floatingPoint;
 //this saves all the world point (the blue dots)
 const createdPoints = [];
 
-//initailizes the selectedBuilding so that the user starts of drawing of this type
+//initializes the selectedBuilding so that the user starts of drawing of this type
 let selectedBuilding = "";
 
 function setup() {
@@ -57,8 +60,6 @@ function setup() {
     //Improves tile quality
     viewer.scene.globe.maximumScreenSpaceError = 1;
 
-    const polygonManager = new PolygonManager(Cesium);
-
     // Gets stuff out of the database for polygons
     getDatabaseInfo().then(r => {} );
 
@@ -79,7 +80,7 @@ function setup() {
         },
     });
 
-    setupInputActions(polygonManager);
+    setupInputActions();
 
 
 }
@@ -100,7 +101,7 @@ function shapeFromDatabase(polygon) {
 
     // gets all the required info out of the polygon object
     const type = polygon.type;
-    const color = getColorByType(type);
+    const color = polygonManager.getColorByType(type);
 
     shape = viewer.entities.add({
         polygon: {
@@ -143,8 +144,8 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 // Not the database version, this is for user drawing
 function drawShape(positionData) {
     const type = selectedBuilding;
-    const color = getColorByType(type);
-    const minimumHeight = getMinimumHeight(type);
+    const color = polygonManager.getColorByType(type);
+    const minimumHeight = polygonManager.getMinimumHeight(type);
 
     // Keep dynamic positions dynamic.
     // For static shapes, use the supplied positions.
@@ -171,7 +172,7 @@ function drawShape(positionData) {
     });
 }
 
-function setupInputActions(polygonManager) {
+function setupInputActions() {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
         Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
@@ -275,7 +276,7 @@ function setupInputActions(polygonManager) {
          The minimum height determines how tall the polygon must be.
          It must ALWAYS be at least 1.
          */
-        const minimumHeight = getMinimumHeight(type)
+        const minimumHeight = polygonManager.getMinimumHeight(type)
 
         //This is where the cursor currently is, and so it does not belong to the final shape.
         activeShapePoints.pop();
@@ -338,61 +339,6 @@ function handleMouseClick(event) {
     }
 }
 
-//This function gets the minimum height corresponding to a certain polygon type.
-//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
-//The return is a simple int. when the type is not found it returns 1.
-//The minimum height is how tall the polygon must atleast be.
-//Note that the minimum height must ALWAYS be atleast 1.
-//Otherwise, polygons gotten from the database can 'fall' below the spoordok gray polygon that is worked on.
-function getMinimumHeight(type) {
-    switch (type) {
-        case "Vrijstaand huis":
-        case "Rijtjeswoning":
-        case "Appartement":
-        case "Bedrijfsgebouw":
-            return 10;
-
-        case "Park/groen":
-        case "Wegen":
-            return 1;
-
-        case "Parkeerplaatsen":
-        case "Parkeerplaatsen overdekt":
-            return 3;
-
-        default:
-            return 1;
-    }
-}
-
-//This function gets the color corresponding to a certain polygon type.
-//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
-//The return is a Cesium.Color. when the type is not found it returns Cesium.Color.WHITE.
-function getColorByType(type) {
-    switch (type) {
-        case "Vrijstaand huis":
-        case "Rijtjeswoning":
-        case "Appartement":
-            return Cesium.Color.RED;
-
-        case "Bedrijfsgebouw":
-            return Cesium.Color.BLUE;
-
-        case "Park/groen":
-            return Cesium.Color.GREEN;
-
-        case "Wegen":
-            return Cesium.Color.GRAY;
-
-        case "Parkeerplaatsen":
-        case "Parkeerplaatsen overdekt":
-            return Cesium.Color.YELLOW;
-
-        default:
-            return Cesium.Color.WHITE;
-    }
-}
-
 // this listens to the building panel to see what is selected
 document.addEventListener("building-selected", (event) => {
     selectedBuilding = event.detail.id;
@@ -414,4 +360,9 @@ document.addEventListener("building-cancelled", (event) => {
     activeShape = undefined;
     activeShapePoints = [];
     removeAllPoints();
+});
+
+document.addEventListener("height-changed", (event) => {
+
+    const height = event.detail.height;
 });

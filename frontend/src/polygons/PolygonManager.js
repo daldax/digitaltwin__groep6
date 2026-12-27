@@ -116,6 +116,67 @@ class PolygonManager    {
             lon: Cesium.Math.toDegrees(cartographic.longitude)
         };
     }
+
+    //This function gets the minimum height corresponding to a certain polygon type.
+    //It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+    //The return is a simple int. when the type is not found it returns 1.
+    //The minimum height is how tall the polygon must atleast be.
+    //Note that the minimum height must ALWAYS be atleast 1.
+    //Otherwise, polygons gotten from the database can 'fall' below the spoordok gray polygon that is worked on.
+    getMinimumHeight(type) {
+        switch (type) {
+            case "Vrijstaand huis":
+            case "Rijtjeswoning":
+            case "Appartement":
+            case "Bedrijfsgebouw":
+                return 10;
+
+            case "Park/groen":
+            case "Wegen":
+                return 1;
+
+            case "Parkeerplaatsen":
+            case "Parkeerplaatsen overdekt":
+                return 3;
+
+            default:
+                return 1;
+        }
+    }
+
+    //This function gets the color corresponding to a certain polygon type.
+    //It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
+    //The return is a Cesium.Color. when the type is not found it returns Cesium.Color.WHITE.
+    getColorByType(type) {
+        switch (type) {
+            case "Vrijstaand huis":
+                return Cesium.Color.CORAL
+
+            case "Rijtjeswoning":
+                return Cesium.Color.BROWN
+
+            case "Appartement":
+                return Cesium.Color.RED;
+
+            case "Bedrijfsgebouw":
+                return Cesium.Color.BLUE;
+
+            case "Park/groen":
+                return Cesium.Color.GREEN;
+
+            case "Wegen":
+                return Cesium.Color.GRAY;
+
+            case "Parkeerplaatsen":
+                return Cesium.Color.BEIGE
+
+            case "Parkeerplaatsen overdekt":
+                return Cesium.Color.YELLOW;
+
+            default:
+                return Cesium.Color.WHITE;
+        }
+    }
 }
 
 export { PolygonManager };

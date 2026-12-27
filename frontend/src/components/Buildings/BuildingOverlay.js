@@ -1,4 +1,4 @@
-import "/src/components/Buildings/BuildingStyle.css";
+import "/src/components/Buildings/BuildingOverlayStyle.css";
 
 // webcompentent documentation used: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements
 // https://javascript.info/custom-elements

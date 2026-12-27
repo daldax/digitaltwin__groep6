@@ -112,15 +112,3 @@ responsible for the styling of the building panel
     color: #aab8bf;
     margin-bottom: 3px;
 }
-
-@media (max-width: 400px) {
-    .building-panel {
-        grid-template-columns: 1fr;
-        width: max-content;
-        max-width: calc(100vw - 60px);
-    }
-
-    .pickable {
-        width: 100%;
-    }
-}
