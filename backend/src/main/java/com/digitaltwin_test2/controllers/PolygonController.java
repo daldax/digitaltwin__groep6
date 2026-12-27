@@ -34,4 +34,10 @@ public class PolygonController {
     public List<PolygonEntity> getPolygons() {
         return repository.findAll();
     }
+
+    //gets one polygon using its ID
+    @GetMapping("/{id}")
+    public PolygonEntity getPolygonById(@PathVariable Long id) {
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
+    }
 }

@@ -5,6 +5,7 @@ import "./components/statistieken/StatistiekenPaneel.js";
 import "./components/Buildings/BuildingOverlay.js";
 import "./components/Buildings/BuildingCancel.js";
 import "./components/Buildings/BuildingDetails.js";
+import "./components/Buildings/PolygonOverlay.js";
 
 window.Cesium = Cesium;
 window.onload = setup;
@@ -26,7 +27,7 @@ const createdPoints = [];
 let selectedBuilding = "";
 let height = 10;
 
-// for polygon id's, needed to select ones
+//needed to select polygons
 let polygonId = 0;
 
 function setup() {
@@ -106,10 +107,11 @@ function shapeFromDatabase(polygon) {
     // gets all the required info out of the polygon object
     const type = polygon.type;
     const color = polygonManager.getColorByType(type);
+    const id = polygon.id;
 
     shape = viewer.entities.add({
+        id: id,
         polygon: {
-            id: polygonId,
             hierarchy: new Cesium.PolygonHierarchy(polygon.positions),
             material: color.withAlpha(0.7),
             height: 0,
@@ -223,14 +225,18 @@ function setupInputActions() {
 
     // Set an action for when the left mouse button is clicked while holding the CTRL key
     handler.setInputAction(function (event) {
-        var pickedObject = viewer.scene.pick(event.position); // For hover effect
-        if (Cesium.defined(pickedObject)) {
-            const entity = viewer.entities.getById(pickedObject.id.id);
-            // entity.polygon.material.color = Cesium.Color.YELLOW;
-            create3DObject(entity, 20);
-            console.log(entity);
-            // Optionally, highlight the polygon or show any other UI feedback
+        //the picked object
+        const pickedObject = viewer.scene.pick(event.position);
+
+        //if something gets clicked
+        if (Cesium.defined(pickedObject) && pickedObject.id) {
+            const entity = pickedObject.id;
+            const id = entity.id;
+            console.log(id)
+            handleGetById(id);
         }
+
+
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK, Cesium.KeyboardEventModifier.CTRL);
 
     handler.setInputAction(function (event) {
@@ -346,6 +352,14 @@ function handleMouseClick(event) {
 
         createBoxXYZ(snappedPosition, 1, 1, 1, 0, Cesium.Color.RED);
     }
+}
+
+async function handleGetById(id) {
+    const polygon = await getPolygonById(id);
+    const overlay = document.querySelector("polygon-overlay");
+
+    overlay.setPolygon(polygon);
+
 }
 
 // this listens to the building panel to see what type is selected

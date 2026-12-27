@@ -1,6 +1,6 @@
 // This is for the detail menu with the height setting (and maybe the cancel button in here or something? not sure, made a placeholder button anyway)
 
-import "/src/components/Buildings/BuildingDetailsStyle.css";
+import "/src/components/Buildings/Styling/BuildingDetailsStyle.css";
 import { PolygonManager } from "../../polygons/PolygonManager.js";
 
 class BuildingDetails extends HTMLElement {
