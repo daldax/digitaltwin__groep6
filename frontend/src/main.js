@@ -26,6 +26,9 @@ const createdPoints = [];
 let selectedBuilding = "";
 let height = 10;
 
+// for polygon id's, needed to select ones
+let polygonId = 0;
+
 function setup() {
 
     const west = 5.798212900532118;
@@ -106,6 +109,7 @@ function shapeFromDatabase(polygon) {
 
     shape = viewer.entities.add({
         polygon: {
+            id: polygonId,
             hierarchy: new Cesium.PolygonHierarchy(polygon.positions),
             material: color.withAlpha(0.7),
             height: 0,
@@ -143,7 +147,7 @@ let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hier
 
 // This draws a shape
 // Not the database version, this is for user drawing
-function drawShape(positionData) {
+function drawShape(positionData, polygonId = undefined) {
     const type = selectedBuilding;
     const color = polygonManager.getColorByType(type);
 
@@ -163,6 +167,7 @@ function drawShape(positionData) {
     }
 
     return viewer.entities.add({
+        id: polygonId,
         polygon: {
             hierarchy: hierarchy,
             material: color.withAlpha(0.7),
@@ -296,18 +301,22 @@ function setupInputActions() {
         // Remove the dynamic drawing
         viewer.entities.remove(activeShape);
 
-        // final static polygon
-        const finalShape = drawShape(
-            new Cesium.PolygonHierarchy(finalPositions)
-        );
-
         // Send coordinates to Spring Boot.
-        // If it succeeds it logs that its saved.
+        // If it succeeds it logs that its saved. Sends the id here
         //If it fails it gives the error message.
         savePolygon(finalPositions, Height, selectedBuilding)
-            .then(data => console.log("Polygon saved!", data))
-            .catch(error => console.error("Save failed:", error));
+            .then(data => {
+                console.log("Polygon saved!", data);
+                //get id from database
+                const polygonId = data.id;
+                //make final static shape
+                const finalShape = drawShape(
+                    new Cesium.PolygonHierarchy(finalPositions),
+                    polygonId
+                );
 
+            })
+            .catch(error => console.error("Save failed:", error));
 
         // removes the little ball around the cursor if it's there.
         // it does this to signal to the user they currently aren't drawing anymore
