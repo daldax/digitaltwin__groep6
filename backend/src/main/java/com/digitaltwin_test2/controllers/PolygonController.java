@@ -40,4 +40,19 @@ public class PolygonController {
     public PolygonEntity getPolygonById(@PathVariable Long id) {
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
     }
+
+    //deletes a polygon using its id
+    @DeleteMapping("/{id}")
+    public void deletePolygon(@PathVariable Long id) {
+
+        //see if polygon exist
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("Polygon not found");
+        }
+
+        //delete it
+        repository.deleteById(id);
+
+        System.out.println("Polygon successfully deleted");
+    }
 }

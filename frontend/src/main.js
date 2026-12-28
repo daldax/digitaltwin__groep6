@@ -232,7 +232,6 @@ function setupInputActions() {
         if (Cesium.defined(pickedObject) && pickedObject.id) {
             const entity = pickedObject.id;
             const id = entity.id;
-            console.log(id)
             handleGetById(id);
         }
 
@@ -392,4 +391,20 @@ document.addEventListener("height-changed", (event) => {
     if (activeShape && activeShape.polygon) {
         activeShape.polygon.extrudedHeight = height;
     }
+});
+
+//handles the delete button
+document.addEventListener("delete-building", (event) => {
+    const id = event.detail.id;
+
+    //gets the polygon from viewer by id
+    const entity = viewer.entities.getById(id);
+
+    //if it exists, remove it
+    if (entity) {
+        viewer.entities.remove(entity);
+    }
+
+    //removes it from the database
+    deletePolygon(id).then(() => {console.log("Polygon successfully deleted!");}).catch(error => {console.error(error);});
 });

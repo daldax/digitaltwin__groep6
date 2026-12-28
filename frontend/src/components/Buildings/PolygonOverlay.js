@@ -47,7 +47,10 @@ class PolygonOverlay extends HTMLElement {
                         <span>Height</span>
                         <strong id="polygon_height">--</strong>
                     </div>
-
+                    
+                    <button class="polygon-delete" id="polygon_delete" type="button">
+                        Delete building
+                    </button>
                 </div>
             </div>
         `;
@@ -62,6 +65,19 @@ class PolygonOverlay extends HTMLElement {
 
             button.setAttribute("aria-expanded", String(this.isOpen));
         });
+
+        const deleteButton = this.querySelector("#polygon_delete");
+
+        deleteButton.addEventListener("click", () => {
+            if (!this.selectedBuildingId) return;
+
+            this.dispatchEvent(new CustomEvent("delete-building", {
+                detail: {
+                    id: this.selectedBuildingId
+                },
+                bubbles: true
+            }));
+        });
     }
 
 
@@ -71,6 +87,8 @@ class PolygonOverlay extends HTMLElement {
             console.warn("Invalid building object.");
             return;
         }
+
+        this.selectedBuildingId = building.id;
 
         //to cesium cartesian3 objects
         const positions = building.positions.map(position =>
@@ -109,7 +127,7 @@ class PolygonOverlay extends HTMLElement {
             coordinateElement.className = "coordinate-value";
 
             coordinateElement.innerHTML = `
-            <span>${index + 1}.</span>
+            <span>${index + 1}. &nbsp;</span>
             <strong>
                 ${point.longitude.toFixed(6)}°,
                 ${point.latitude.toFixed(6)}°

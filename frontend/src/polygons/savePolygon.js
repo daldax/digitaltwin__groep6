@@ -9,16 +9,13 @@ window.savePolygon = function (positions, height, type) {
     positions.forEach(position => {
 
         // makes it the earth coordinates
-        const cartographic =
-            window.Cesium.Cartographic.fromCartesian(position);
+        const cartographic = window.Cesium.Cartographic.fromCartesian(position);
 
         // changes it to degrees
-        const longitude =
-            window.Cesium.Math.toDegrees(cartographic.longitude);
+        const longitude = window.Cesium.Math.toDegrees(cartographic.longitude);
 
         // changes it to degrees
-        const latitude =
-            window.Cesium.Math.toDegrees(cartographic.latitude);
+        const latitude = window.Cesium.Math.toDegrees(cartographic.latitude);
 
         // add the points to the array
         points.push(longitude);

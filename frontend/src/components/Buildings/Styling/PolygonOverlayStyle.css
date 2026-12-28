@@ -147,3 +147,23 @@ polygon-overlay {
     background: #62676c;
     border-radius: 5px;
 }
+
+.polygon-delete {
+    width: 100%;
+    padding: 10px;
+
+    background: #510c00;
+    color: #edffff;
+
+    border: 1px solid #303336;
+    border-radius: 6px;
+
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.polygon-delete:hover {
+    background: #aa0000;
+    border: 1px solid #a5a5a5;
+}
