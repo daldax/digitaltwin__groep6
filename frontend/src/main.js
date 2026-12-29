@@ -358,7 +358,12 @@ async function handleGetById(id) {
     const overlay = document.querySelector("polygon-overlay");
 
     overlay.setPolygon(polygon);
+}
 
+async function handleHeightCommit(id, height){
+    const polygon = await updatePolygonHeight(id, height)
+
+    shapeFromDatabase(polygon);
 }
 
 // this listens to the building panel to see what type is selected
@@ -391,6 +396,23 @@ document.addEventListener("height-changed", (event) => {
     if (activeShape && activeShape.polygon) {
         activeShape.polygon.extrudedHeight = height;
     }
+});
+
+// height commit
+document.addEventListener("commit-building-height", (event) => {
+
+    const height = event.detail.height;
+    const id = event.detail.id
+
+    //gets the polygon from viewer by id
+    const entity = viewer.entities.getById(id);
+
+    //if it exists, remove it
+    if (entity) {
+        viewer.entities.remove(entity);
+    }
+
+    handleHeightCommit(id, height)
 });
 
 //handles the delete button

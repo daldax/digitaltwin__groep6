@@ -57,10 +57,6 @@ class BuildingDetails extends HTMLElement {
 
                 <div class="building-details-panel" id="building_panel" hidden>
 
-                    <div class="building-details-heading">
-                        Minimum building height
-                    </div>
-
                     <div class="building-details-input-container">
 
                         <label for="minimum_height">
@@ -68,7 +64,6 @@ class BuildingDetails extends HTMLElement {
                         </label>
 
                         <input type="number" id="minimum_height" name="minimum_height" min="1" max="100" step="1" value="1">
-
                     </div>
 
                     <button type="button" class="building-details-placeholder" id="placeholder_button" >
