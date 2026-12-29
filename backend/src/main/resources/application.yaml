@@ -15,6 +15,6 @@ spring:
     ollama:
       base-url: ${OLLAMA_BASE_URL}
       init:
-        pull-model-strategy: never # Don't pull models from spring boot, manually pull instead to prevent accidental download
+        pull-model-strategy: never # Don't pull models via spring boot, manually pull instead to prevent accidental download
       chat:
         model: ${SPRING_AI_MODEL}
