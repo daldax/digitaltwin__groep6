@@ -28,7 +28,10 @@ public class AiController {
             produces = "application/json"
     )
     public Map<String, List<AiService.ModelOption>> getModels() {
-        return aiService.getModels();
+        return Map.of(
+                "models", List.of(new AiService.ModelOption("Nah", "ah")) // TODO: this is ofcourse a temperary fix.
+                );
+//        return aiService.getModels();
     }
 
     // Send a message to the selected server

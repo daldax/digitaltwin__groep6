@@ -3,7 +3,10 @@ package com.digitaltwin_test2.service;
 
 import com.digitaltwin_test2.DTO.OllamaChatResponse;
 import com.digitaltwin_test2.DTO.OllamaModelsResponse;
-
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.ollama.api.OllamaApi;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -42,11 +45,15 @@ public class AiService {
             String server
     ) {}
 
+    private final ChatClient chatClient;
+
     // Constructor
     public AiService(
             @Value("${ollama.base-url}") String localUrl,
-            @Value("${ollama.remote-url:}") String remoteUrl
+            @Value("${ollama.remote-url:}") String remoteUrl,
+            ChatClient.Builder chatClientBuilder
     ) {
+        this.chatClient = chatClientBuilder.build();
 
         localServer = createServer(localUrl);
 
@@ -189,66 +196,71 @@ public class AiService {
             String server
     ) {
 
-        if (model == null || model.isBlank() ||
-                message == null || message.isBlank()) {
+        return chatClient.prompt()
+                .user(message)
+                .call()
+                .content();
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Model and message are required"
-            );
-        }
-
-        OllamaServer selectedServer = selectServer(server);
-
-        Map<String, Object> requestBody = Map.of(
-                "model", model,
-                "messages", List.of(
-                        Map.of(
-                                "role", "user",
-                                "content", message
-                        )
-                ),
-                "stream", false
-        );
-
-        try {
-
-            OllamaChatResponse response =
-                    selectedServer.chatClient()
-                            .post()
-                            .uri("/api/chat")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body(requestBody)
-                            .retrieve()
-                            .body(OllamaChatResponse.class);
-
-            if (response == null ||
-                    response.message() == null ||
-                    response.message().content() == null) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_GATEWAY,
-                        "Ollama returned an invalid response"
-                );
-            }
-
-            return response.message().content();
-
-        } catch (ResourceAccessException exception) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Selected Ollama server is unreachable",
-                    exception
-            );
-
-        } catch (RestClientException exception) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_GATEWAY,
-                    "Ollama request failed",
-                    exception
-            );
-        }
+//        if (model == null || model.isBlank() ||
+//                message == null || message.isBlank()) {
+//
+//            throw new ResponseStatusException(
+//                    HttpStatus.BAD_REQUEST,
+//                    "Model and message are required"
+//            );
+//        }
+//
+//        OllamaServer selectedServer = selectServer(server);
+//
+//        Map<String, Object> requestBody = Map.of(
+//                "model", model,
+//                "messages", List.of(
+//                        Map.of(
+//                                "role", "user",
+//                                "content", message
+//                        )
+//                ),
+//                "stream", false
+//        );
+//
+//        try {
+//
+//            OllamaChatResponse response =
+//                    selectedServer.chatClient()
+//                            .post()
+//                            .uri("/api/chat")
+//                            .contentType(MediaType.APPLICATION_JSON)
+//                            .body(requestBody)
+//                            .retrieve()
+//                            .body(OllamaChatResponse.class);
+//
+//            if (response == null ||
+//                    response.message() == null ||
+//                    response.message().content() == null) {
+//
+//                throw new ResponseStatusException(
+//                        HttpStatus.BAD_GATEWAY,
+//                        "Ollama returned an invalid response"
+//                );
+//            }
+//
+//            return response.message().content();
+//
+//        } catch (ResourceAccessException exception) {
+//
+//            throw new ResponseStatusException(
+//                    HttpStatus.SERVICE_UNAVAILABLE,
+//                    "Selected Ollama server is unreachable",
+//                    exception
+//            );
+//
+//        } catch (RestClientException exception) {
+//
+//            throw new ResponseStatusException(
+//                    HttpStatus.BAD_GATEWAY,
+//                    "Ollama request failed",
+//                    exception
+//            );
+//        }
     }
 }
