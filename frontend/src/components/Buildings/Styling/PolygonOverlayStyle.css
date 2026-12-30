@@ -1,0 +1,223 @@
+
+polygon-overlay {
+    position: fixed;
+    top: 6px;
+    right: 162px;
+    z-index: 50;
+    width: fit-content;
+    max-width: calc(100vw);
+    font-family: sans-serif;
+    display: block;
+    color: white;
+}
+
+.polygon-overlay {
+    width: 100%;
+    background: #292a2d;
+    border: 1px solid #44474b;
+    border-radius: 10px;
+    overflow: hidden;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.polygon-toggle {
+    width: 100%;
+    padding: 13px 15px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: #292a2d;
+    color: white;
+
+    border: none;
+    cursor: pointer;
+
+    font-size: 13px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.polygon-toggle:hover {
+    background: #35373a;
+}
+
+.polygon-toggle .arrow {
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.polygon-toggle[aria-expanded="false"] .arrow {
+    transform: rotate(180deg);
+}
+
+.polygon-panel {
+    padding: 10px 12px 13px;
+    border-top: 1px solid #44474b;
+
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.polygon-panel[hidden] {
+    display: none;
+}
+
+.polygon-heading {
+    font-size: 11px;
+    color: #c3c6c9;
+    font-weight: normal;
+
+    padding: 5px 1px 9px;
+    margin-top: 3px;
+}
+
+.polygon-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: #41464b;
+    border: 1px solid #50555a;
+    border-radius: 6px;
+
+    padding: 11px;
+    margin-bottom: 7px;
+
+    font-size: 12px;
+    min-height: 18px;
+}
+
+.polygon-stat span {
+    color: #e0e2e4;
+}
+
+.polygon-stat strong {
+    color: white;
+    font-weight: 600;
+    text-align: right;
+}
+
+#polygon_type {
+    color: #ffffff;
+}
+
+.polygon-coordinate {
+    background: #41464b;
+    border: 1px solid #50555a;
+    border-radius: 6px;
+
+    padding: 8px 11px;
+    margin-bottom: 7px;
+}
+
+.coordinate-value {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 5px 0;
+    font-size: 11px;
+}
+
+.coordinate-value span {
+    color: #c3c6c9;
+}
+
+.coordinate-value strong {
+    color: white;
+    font-weight: normal;
+}
+
+.polygon-empty {
+    background: #41464b;
+    border-radius: 6px;
+    padding: 12px;
+    color: #c3c6c9;
+    font-size: 12px;
+}
+
+.polygon-panel::-webkit-scrollbar {
+    width: 5px;
+}
+
+.polygon-panel::-webkit-scrollbar-thumb {
+    background: #62676c;
+    border-radius: 5px;
+}
+
+.polygon-delete {
+    width: 100%;
+    padding: 10px;
+
+    background: #510c00;
+    color: #edffff;
+
+    border: 1px solid #303336;
+    border-radius: 6px;
+
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.polygon-delete:hover {
+    background: #aa0000;
+    border: 1px solid #a5a5a5;
+}
+
+.building-height-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.building-height-input-container label {
+    font-size: 12px;
+    color: #edffff;
+}
+
+.building-height-input-container input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+
+    background: #41474b;
+    color: #edffff;
+
+    border: 1px solid #555;
+    border-radius: 6px;
+
+    font-size: 13px;
+    outline: none;
+}
+
+.building-height-input-container input:focus {
+    border-color: #8adfff;
+}
+
+.building-height-commit {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+
+    background: #41474b;
+    color: #edffff;
+
+    border: 1px solid #555;
+    border-radius: 6px;
+
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.building-height-commit:hover {
+    background: #28647c;
+    border-color: #8adfff;
+}

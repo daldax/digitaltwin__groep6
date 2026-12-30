@@ -34,4 +34,38 @@ public class PolygonController {
     public List<PolygonEntity> getPolygons() {
         return repository.findAll();
     }
+
+    //gets one polygon using its ID
+    @GetMapping("/{id}")
+    public PolygonEntity getPolygonById(@PathVariable Long id) {
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
+    }
+
+    //updates the height of a polygon
+    @PutMapping("/{id}/height")
+    public PolygonEntity updatePolygonHeight(@PathVariable Long id, @RequestParam double height) {
+
+        //find the polygon
+        PolygonEntity polygon = repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
+
+        polygon.setHeight(height);
+
+        //save it and return it
+        return repository.save(polygon);
+    }
+
+    //deletes a polygon using its id
+    @DeleteMapping("/{id}")
+    public void deletePolygon(@PathVariable Long id) {
+
+        //see if polygon exist
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("Polygon not found");
+        }
+
+        //delete it
+        repository.deleteById(id);
+
+        System.out.println("Polygon successfully deleted");
+    }
 }

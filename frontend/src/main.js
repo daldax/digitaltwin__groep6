@@ -1,12 +1,34 @@
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
+import { PolygonManager } from './polygons/PolygonManager.js';
 import "./components/statistieken/StatistiekenPaneel.js";
+import "./components/Buildings/BuildingOverlay.js";
+import "./components/Buildings/BuildingCancel.js";
+import "./components/Buildings/BuildingDetails.js";
+import "./components/Buildings/PolygonOverlay.js";
+
 window.Cesium = Cesium;
 window.onload = setup;
 
-
 var measure;
 var viewer;
+
+const polygonManager = new PolygonManager(Cesium);
+
+//these are needed up here for the cancel button
+let activeShapePoints = [];
+let activeShape;
+let floatingPoint;
+
+//this saves all the world point (the blue dots)
+const createdPoints = [];
+
+//initializes the selectedBuilding so that the user starts of drawing of this type
+let selectedBuilding = "";
+let height = 10;
+
+//needed to select polygons
+let polygonId = 0;
 
 function setup() {
 
@@ -46,33 +68,6 @@ function setup() {
     // Gets stuff out of the database for polygons
     getDatabaseInfo().then(r => {} );
 
-    // console.log(viewer.scene.globe.maximumScreenSpaceError);
-
-    const condo1 = createBox(200, 300, 50, 40, 70, 0, "/demo_stuff/building_tex.jpg");
-    measure = createBox(0, 0, 3, 3, 30, 0, Cesium.Color.RED);
-
-    var carX = 230;
-    var carY = 78;
-
-    const car = createBox(carX, carY, 5, 2, 1.5, 0, Cesium.Color.BLUE);
-
-    function moveCar() {
-        carX++;
-        carY += 0.35;
-        moveEntity(car, carX, carY);
-        setTimeout(() => {
-            moveCar();
-        }, 150);
-    }
-
-    moveCar();
-
-    createPolygonFromXYs([
-        [250, 72], //linksonder-onder
-        [230, 85], //linksonder-boven
-        [510, 185], //midden-links-boven
-        [520, 175] //midden-links-onder
-    ], Cesium.Color.WHITE);
 
     const redPolygon = viewer.entities.add({
         name: "Spoordok",
@@ -90,16 +85,12 @@ function setup() {
         },
     });
 
-    createModel("/demo_stuff/Cesium_Man.glb", latlonFromXY(220, 70), 0);
-
-    createModel("/demo_stuff/strange_building.glb", latlonFromXY(240, 70), 0);
-
     setupInputActions();
 
 
 }
 
-// callled upon startup. This function places all the objects that have been previously made onto the map.
+// called upon startup. This function places all the objects that have been previously made onto the map.
 async function getDatabaseInfo() {
     const polygons = await getPolygons();
     for (let polygon of polygons) {
@@ -115,9 +106,11 @@ function shapeFromDatabase(polygon) {
 
     // gets all the required info out of the polygon object
     const type = polygon.type;
-    const color = getColorByType(type);
+    const color = polygonManager.getColorByType(type);
+    const id = polygon.id;
 
     shape = viewer.entities.add({
+        id: id,
         polygon: {
             hierarchy: new Cesium.PolygonHierarchy(polygon.positions),
             material: color.withAlpha(0.7),
@@ -128,6 +121,7 @@ function shapeFromDatabase(polygon) {
     return shape;
 }
 
+// Makes the blue dots where a user presses
 function createPoint(worldPosition) {
     const point = viewer.entities.add({
         position: worldPosition,
@@ -137,27 +131,35 @@ function createPoint(worldPosition) {
             heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         },
     });
+
+    createdPoints.push(point);
     return point;
+}
+
+// removes all blue dots
+function removeAllPoints() {
+    createdPoints.forEach(point => {
+        viewer.entities.remove(point);
+    });
+
+    createdPoints.length = 0;
 }
 
 let drawingMode = "polygon"; //Deze kun je aanpassen als je een GUI-element hiervoor maakt.
 
 // This draws a shape
 // Not the database version, this is for user drawing
-function drawShape(positionData) {
-    const type = window.selectedObjectType;
-
-    const color = getColorByType(type);
-    const minimumHeight = getMinimumHeight(type);
+function drawShape(positionData, polygonId = undefined) {
+    const type = selectedBuilding;
+    const color = polygonManager.getColorByType(type);
 
     // Keep dynamic positions dynamic.
     // For static shapes, use the supplied positions.
     // it checks wether positionData is a Cesium.callback property
     // if its not it goes to the next thing.
-    // there it asks if psitionData is already an cesium.polygonHierarchy
+    // there it asks if positionData is already an cesium.polygonHierarchy
     //if no, it makes it one
     let hierarchy;
-
     if (positionData instanceof Cesium.CallbackProperty) {
         hierarchy = positionData;
     } else if (positionData instanceof Cesium.PolygonHierarchy) {
@@ -167,105 +169,20 @@ function drawShape(positionData) {
     }
 
     return viewer.entities.add({
+        id: polygonId,
         polygon: {
             hierarchy: hierarchy,
             material: color.withAlpha(0.7),
             height: 0,
-            extrudedHeight: minimumHeight
+            extrudedHeight: height
         }
     });
-}
-// This is the main makeroad function. it receives the total data
-// the idea is that eventually we can use the i to go through all positions and not just the last two.
-// THIS FUNCTION IS A WORK IN PROGRESS
-function makeRoad(positionData) {
-
-    let i = 0;
-    let p1 = positionData[positionData.length - (i + 1)];
-    let p2 = positionData[positionData.length - (i + 2)];
-
-    let p1latlon = cartesianToLatLonForRoads(p1);
-    let p2latlon = cartesianToLatLonForRoads(p2);
-
-    let newPositionDataInLatLon = makeRoadPointToPoint(p1latlon, p2latlon, 5);
-
-    let newPositionData = newPositionDataInLatLon.map(latLonToCartesian);
-
-    return newPositionData;
-}
-
-// This is the point to point for the roads.
-// so this function could be called multiple times eventually, but that isnt implemented yet
-//this takes the two last point (p1 and p2) and the width in meters
-// this this calculates the perpendicular line between the two points, expands a little in that direction (width meters), and then returns that
-function makeRoadPointToPoint(p1, p2, widthMeters) {
-    const lon1 = p1.lon;
-    const lat1 = p1.lat;
-
-    const lon2 = p2.lon;
-    const lat2 = p2.lat;
-
-    const lat = (lat1 + lat2) / 2 * Math.PI / 180;
-
-    // Convert coordinates to approximate meters
-    const dx = (lon2 - lon1) * 111320 * Math.cos(lat);
-    const dy = (lat2 - lat1) * 111320;
-
-    const length = Math.sqrt(dx * dx + dy * dy);
-
-    if (length === 0) return [];
-
-    // Calculate perpendicular offset in meters
-    const offsetX = (-dy / length) * widthMeters / 2;
-    const offsetY = (dx / length) * widthMeters / 2;
-
-    // Convert meter offsets back to degrees
-    const offsetLon = offsetX / (111320 * Math.cos(lat));
-    const offsetLat = offsetY / 111320;
-
-    return [
-        [lon1 + offsetLon, lat1 + offsetLat],
-        [lon2 + offsetLon, lat2 + offsetLat],
-        [lon2 - offsetLon, lat2 - offsetLat],
-        [lon1 - offsetLon, lat1 - offsetLat]
-    ];
-}
-
-// Simple Longitude and Latitude to cartesian.
-// take [longitude, latitude] as input and gives it back the same way but in cartesian.
-function latLonToCartesian(Points) {
-    const [longitude, latitude] = Points;
-
-    return Cesium.Cartesian3.fromDegrees(longitude, latitude);
-}
-
-// the normal cartesiatolatlon doesnt work for the roads, and so this one was made
-function cartesianToLatLonForRoads(cartesian) {
-    const cartographic =
-        Cesium.Cartographic.fromCartesian(cartesian);
-
-    if (!cartographic) return null;
-
-    return {
-        lat: Cesium.Math.toDegrees(cartographic.latitude),
-        lon: Cesium.Math.toDegrees(cartographic.longitude)
-    };
 }
 
 function setupInputActions() {
     viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
         Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
     );
-
-    //Deze variabelen worden binnen deze functie gedeclareerd. Dit is vreemd, want je zou zeggen dat
-    //wanneer de functie voorbij is, de variabelen uit het geheugen worden verwijderd. Dit is in dit
-    //geval niet zo, omdat de variabelen worden gebruikt in de inline functies hieronder. Daardoor
-    //blijven ze bestaan. Op zich is dit handig, omdat de variabelen nu niet vanuit de globale
-    //scope bereikbaar zijn. Wel moet je letten op leesbaarheid. Soms is het handiger om de variabelen
-    //wel globaal te zetten.
-    let activeShapePoints = [];
-    let activeShape;
-    let floatingPoint;
 
     const handler = new Cesium.ScreenSpaceEventHandler(viewer.canvas);
 
@@ -283,8 +200,8 @@ function setupInputActions() {
                 const dynamicPositions = new Cesium.CallbackProperty(function () {
 
                     // Dynamic road preview
-                    if (window.selectedObjectType === "Wegen") {
-                        const roadPositions = makeRoad(activeShapePoints);
+                    if (selectedBuilding === "Wegen") {
+                        const roadPositions = polygonManager.makeRoad(activeShapePoints);
 
                         return new Cesium.PolygonHierarchy(roadPositions);
                     }
@@ -308,14 +225,17 @@ function setupInputActions() {
 
     // Set an action for when the left mouse button is clicked while holding the CTRL key
     handler.setInputAction(function (event) {
-        var pickedObject = viewer.scene.pick(event.position); // For hover effect
-        if (Cesium.defined(pickedObject)) {
-            const entity = viewer.entities.getById(pickedObject.id.id);
-            // entity.polygon.material.color = Cesium.Color.YELLOW;
-            create3DObject(entity, 20);
-            console.log(entity);
-            // Optionally, highlight the polygon or show any other UI feedback
+        //the picked object
+        const pickedObject = viewer.scene.pick(event.position);
+
+        //if something gets clicked
+        if (Cesium.defined(pickedObject) && pickedObject.id) {
+            const entity = pickedObject.id;
+            const id = entity.id;
+            handleGetById(id);
         }
+
+
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK, Cesium.KeyboardEventModifier.CTRL);
 
     handler.setInputAction(function (event) {
@@ -359,14 +279,14 @@ function setupInputActions() {
          "Vrijstaand huis"
          "Bedrijfsgebouw"
          */
-        const type = window.selectedObjectType;
+        const type = selectedBuilding;
 
         /*
          Gets the minimum required height for the selected polygon type.
          The minimum height determines how tall the polygon must be.
          It must ALWAYS be at least 1.
          */
-        const minimumHeight = getMinimumHeight(type)
+        const Height = height;
 
         //This is where the cursor currently is, and so it does not belong to the final shape.
         activeShapePoints.pop();
@@ -380,24 +300,28 @@ function setupInputActions() {
 
         // Only generate the road when drawing is finished.
         if (type === "Wegen") {
-            finalPositions = makeRoad(finalPositions);
+            finalPositions = polygonManager.makeRoad(finalPositions);
         }
 
         // Remove the dynamic drawing
         viewer.entities.remove(activeShape);
 
-        // final static polygon
-        const finalShape = drawShape(
-            new Cesium.PolygonHierarchy(finalPositions)
-        );
-
         // Send coordinates to Spring Boot.
-        // If it succeeds it logs that its saved.
+        // If it succeeds it logs that its saved. Sends the id here
         //If it fails it gives the error message.
-        savePolygon(finalPositions, minimumHeight)
-            .then(data => console.log("Polygon saved!", data))
-            .catch(error => console.error("Save failed:", error));
+        savePolygon(finalPositions, Height, selectedBuilding)
+            .then(data => {
+                console.log("Polygon saved!", data);
+                //get id from database
+                const polygonId = data.id;
+                //make final static shape
+                const finalShape = drawShape(
+                    new Cesium.PolygonHierarchy(finalPositions),
+                    polygonId
+                );
 
+            })
+            .catch(error => console.error("Save failed:", error));
 
         // removes the little ball around the cursor if it's there.
         // it does this to signal to the user they currently aren't drawing anymore
@@ -409,151 +333,11 @@ function setupInputActions() {
         floatingPoint = undefined;
         activeShape = undefined;
         activeShapePoints = [];
+        removeAllPoints();
     }
     handler.setInputAction(function (event) {
         terminateShape();
     }, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
-}
-
-// x = verplaatsing in meters noord (+) / zuid (-)
-// y = verplaatsing in meters oost (+) / west (-)
-// top_right_lat = referentie-latitude (graden)
-// top_left_lon = referentie-longitude (graden)
-
-const top_right_lat = 5.77465380114684;
-const top_left_lon = 53.194528716741345;
-
-function latlonFromXY(xMeters, yMeters) {
-    // gemiddelde meters per graad latitude ~111320
-    const metersPerDegLat = 111320.0;
-
-    // bereken nieuwe latitude (in graden)
-    const newLat = top_right_lat + (xMeters / metersPerDegLat);
-
-    // meters per graad longitude = ~111320 * cos(latitude_in_radians)
-    const latRad = newLat * Math.PI / 180.0;
-    const metersPerDegLon = 111320.0 * Math.cos(latRad);
-
-    // voorkom deling door 0 vlak bij polen
-    const newLon = top_left_lon + (yMeters / (metersPerDegLon || 1e-9));
-
-    return { lat: newLat, lon: newLon };
-}
-
-var _box = 1;
-
-//Color kan ook een pad zijn naar een afbeelding
-//Let wel op dat afbeeldingen niet via UV-mapping gaan, en dat de afbeelding
-//dus op elk vlak herhaald zal worden. Dit ziet er niet super uit.
-//De oplossing is om een eigen model te maken met textures. Dit kan vrij
-//simpel via Blender. Zie de volgende tutorial: https://www.youtube.com/watch?v=mURA2g1rOSc
-function createBox(x, y, width, depth, height, rotation, color) {
-    const cords = latlonFromXY(x, y);
-    return createBoxLatLon(cords, width, depth, height, rotation, color);
-}
-
-function createBoxLatLon(cords, width, depth, height, rotation, color) {
-    return viewer.entities.add({
-        name: "Box_" + _box++,
-        position: Cesium.Cartesian3.fromDegrees(cords.lat, cords.lon, height / 2.0),
-        box: {
-            dimensions: new Cesium.Cartesian3(width, depth, height),
-            material: color
-        }
-    });
-}
-
-function createBoxXYZ(position, width, depth, height, rotation, color) {
-    return viewer.entities.add({
-        name: "Box_" + _box++,
-        position: position,
-        box: {
-            dimensions: new Cesium.Cartesian3(width, depth, height),
-            material: color,
-            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND //IMPORTANT
-        }
-    });
-}
-
-function moveEntity(entity, x, y) {
-    const cords = latlonFromXY(x, y);
-    entity.position = Cesium.Cartesian3.fromDegrees(cords.lat, cords.lon, entity.box.dimensions._value.z);
-}
-
-var _polygon = 1;
-
-function createPolygonFromXYs(xyArray, color) {
-    var degreeArray = [];
-    xyArray.forEach(element => {
-        const cords = latlonFromXY(element[0], element[1]);
-        degreeArray.push(cords.lat);
-        degreeArray.push(cords.lon);
-    });
-
-    const redPolygon = viewer.entities.add({
-        name: "Polygon_" + _polygon++,
-        polygon: {
-            hierarchy: Cesium.Cartesian3.fromDegreesArray(degreeArray),
-            material: color,
-        },
-    });
-}
-
-//Werkt alleen met glTF modellen!
-//Als je OBJ-modellen wilt laden, moet je ze eerst naar glTF converten. Dit kan met Blender,
-//maar ook via de volgende tool van Cesium: https://github.com/CesiumGS/obj2gltf
-//!Let op bij gebruik van Blender! 3D-modellen die als .blend bestand worden opgeslagen kunnen
-//embedded Python-code bevatten. Pas op dat dit niet tijdens het openen automatisch uitgevoerd
-//wordt, want dit is een bekende attack vector voor exploits, etc.
-function createModel(url, position, height) {
-
-    const full_position = Cesium.Cartesian3.fromDegrees(
-        position.lat,
-        position.lon,
-        height
-    );
-
-    const heading = Cesium.Math.toRadians(135);
-    const pitch = 0;
-    const roll = 0;
-    const hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
-    const orientation = Cesium.Transforms.headingPitchRollQuaternion(
-        full_position,
-        hpr,
-    );
-
-    const entity = viewer.entities.add({
-        name: url,
-        position: full_position,
-        orientation: orientation,
-        model: {
-            uri: url,
-            minimumPixelSize: 128,
-            maximumScale: 1,
-        },
-    });
-    viewer.trackedEntity = entity;
-}
-
-// Function to convert Cartesian coordinates to latitude and longitude
-function cartesianToLatLon(cartesianPosition) {
-    const cartographic = Cesium.Cartographic.fromCartesian(cartesianPosition);
-    // Convert radians to degrees
-    const lon = cartographic.longitude;
-    const lat = cartographic.latitude;
-
-    return { lat, lon };
-}
-
-// Define grid size
-const gridSize = 1.1; // Adjust this to your desired grid size
-
-// Function to snap coordinates to the grid
-function snapToGrid(position) {
-    const snappedX = Math.round(position.x / gridSize) * gridSize;
-    const snappedZ = Math.round(position.z / gridSize) * gridSize;
-
-    return new Cesium.Cartesian3(snappedX, position.y, snappedZ);
 }
 
 function handleMouseClick(event) {
@@ -569,66 +353,80 @@ function handleMouseClick(event) {
     }
 }
 
-function create3DObject(basePolygon, height) {
-    if (basePolygon.polygon.extrudedHeight == undefined) {
-        basePolygon.polygon.extrudedHeight = height;
-    }
+async function handleGetById(id) {
+    const polygon = await getPolygonById(id);
+    const overlay = document.querySelector("polygon-overlay");
 
-    //Deze extrudedHeight komt heel goed van pas
-    basePolygon.polygon.extrudedHeight *= 1.5;
+    overlay.setPolygon(polygon);
 }
 
-//This function gets the minimum height corresponding to a certain polygon type.
-//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
-//The return is a simple int. when the type is not found it returns 1.
-//The minimum height is how tall the polygon must atleast be.
-//Note that the minimum height must ALWAYS be atleast 1.
-//Otherwise, polygons gotten from the database can 'fall' below the spoordok gray polygon that is worked on.
-function getMinimumHeight(type) {
-    switch (type) {
-        case "Vrijstaand huis":
-        case "Rijtjeswoning":
-        case "Appartement":
-        case "Bedrijfsgebouw":
-            return 10;
+async function handleHeightCommit(id, height){
+    const polygon = await updatePolygonHeight(id, height)
 
-        case "Park/groen":
-        case "Wegen":
-            return 1;
-
-        case "Parkeerplaatsen":
-        case "Parkeerplaatsen overdekt":
-            return 3;
-
-        default:
-            return 1;
-    }
+    shapeFromDatabase(polygon);
 }
 
-//This function gets the color corresponding to a certain polygon type.
-//It requires the type to be given to it. this refers to types such as "Vrijstaand huis", "Bedrijfsgebouw" , etc.
-//The return is a Cesium.Color. when the type is not found it returns Cesium.Color.WHITE.
-function getColorByType(type) {
-    switch (type) {
-        case "Vrijstaand huis":
-        case "Rijtjeswoning":
-        case "Appartement":
-            return Cesium.Color.RED;
+// this listens to the building panel to see what type is selected
+document.addEventListener("building-selected", (event) => {
+    selectedBuilding = event.detail.id;
+});
 
-        case "Bedrijfsgebouw":
-            return Cesium.Color.BLUE;
+// this listens to the cancel button
+document.addEventListener("building-cancelled", (event) => {
 
-        case "Park/groen":
-            return Cesium.Color.GREEN;
-
-        case "Wegen":
-            return Cesium.Color.GRAY;
-
-        case "Parkeerplaatsen":
-        case "Parkeerplaatsen overdekt":
-            return Cesium.Color.YELLOW;
-
-        default:
-            return Cesium.Color.WHITE;
+    // these two are needed here to manually stop the dynamic drawing.
+    if (activeShape) {
+        viewer.entities.remove(activeShape);
     }
-}
+
+    if (floatingPoint) {
+        viewer.entities.remove(floatingPoint);
+    }
+
+    floatingPoint = undefined;
+    activeShape = undefined;
+    activeShapePoints = [];
+    removeAllPoints();
+});
+
+document.addEventListener("height-changed", (event) => {
+    height = event.detail.height;
+
+    // this bit is to update the currently drawn polygon
+    if (activeShape && activeShape.polygon) {
+        activeShape.polygon.extrudedHeight = height;
+    }
+});
+
+// height commit
+document.addEventListener("commit-building-height", (event) => {
+
+    const height = event.detail.height;
+    const id = event.detail.id
+
+    //gets the polygon from viewer by id
+    const entity = viewer.entities.getById(id);
+
+    //if it exists, remove it
+    if (entity) {
+        viewer.entities.remove(entity);
+    }
+
+    handleHeightCommit(id, height)
+});
+
+//handles the delete button
+document.addEventListener("delete-building", (event) => {
+    const id = event.detail.id;
+
+    //gets the polygon from viewer by id
+    const entity = viewer.entities.getById(id);
+
+    //if it exists, remove it
+    if (entity) {
+        viewer.entities.remove(entity);
+    }
+
+    //removes it from the database
+    deletePolygon(id).then(() => {console.log("Polygon successfully deleted!");}).catch(error => {console.error(error);});
+});

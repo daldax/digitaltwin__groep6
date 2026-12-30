@@ -1,6 +1,6 @@
 // saves a polygon to the database
 // it uses the positions of the polygon and its height
-window.savePolygon = function (positions, height) {
+window.savePolygon = function (positions, height, type) {
 
     // This is to save polygon coordinates
     const points = [];
@@ -9,16 +9,13 @@ window.savePolygon = function (positions, height) {
     positions.forEach(position => {
 
         // makes it the earth coordinates
-        const cartographic =
-            window.Cesium.Cartographic.fromCartesian(position);
+        const cartographic = window.Cesium.Cartographic.fromCartesian(position);
 
         // changes it to degrees
-        const longitude =
-            window.Cesium.Math.toDegrees(cartographic.longitude);
+        const longitude = window.Cesium.Math.toDegrees(cartographic.longitude);
 
         // changes it to degrees
-        const latitude =
-            window.Cesium.Math.toDegrees(cartographic.latitude);
+        const latitude = window.Cesium.Math.toDegrees(cartographic.latitude);
 
         // add the points to the array
         points.push(longitude);
@@ -29,7 +26,7 @@ window.savePolygon = function (positions, height) {
     const polygonData = {
         points: points,
         height: height,
-        type: window.selectedObjectType
+        type: type
     };
 
     // a POST request to the backend to save the polygon
