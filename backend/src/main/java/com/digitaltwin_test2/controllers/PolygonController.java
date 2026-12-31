@@ -41,6 +41,19 @@ public class PolygonController {
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
     }
 
+    //updates the height of a polygon
+    @PutMapping("/{id}/height")
+    public PolygonEntity updatePolygonHeight(@PathVariable Long id, @RequestParam double height) {
+
+        //find the polygon
+        PolygonEntity polygon = repository.findById(id).orElseThrow(() -> new RuntimeException("Polygon not found"));
+
+        polygon.setHeight(height);
+
+        //save it and return it
+        return repository.save(polygon);
+    }
+
     //deletes a polygon using its id
     @DeleteMapping("/{id}")
     public void deletePolygon(@PathVariable Long id) {
