@@ -1,4 +1,4 @@
-window.updatePolygonHeight = async function (id, newHeight) {
+export async function updatePolygonHeight(id, newHeight) {
 
     try {
         // Update the polygon height in the database

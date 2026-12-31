@@ -1,5 +1,5 @@
 //deletes a polygon from the database using it's id
-window.deletePolygon = function (id) {
+export function deletePolygon(id) {
 
 
     console.log("Deleting polygon with ID:", id);

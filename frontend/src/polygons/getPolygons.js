@@ -1,5 +1,5 @@
 //Gets polygons from the database. it gives back an array of the polygons
-window.getPolygons = async function() {
+export async function getPolygons() {
     try {
 
         // get request to get polygons

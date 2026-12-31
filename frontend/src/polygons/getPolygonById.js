@@ -1,5 +1,5 @@
 // Gets a polygon from the database using its ID.
-window.getPolygonById = async function(id) {
+export async function getPolygonById(id) {
     try {
         const response = await fetch(`/api/polygons/${id}`);
 

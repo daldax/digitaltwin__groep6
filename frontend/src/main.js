@@ -6,6 +6,12 @@ import "./components/Buildings/BuildingOverlay.js";
 import "./components/Buildings/BuildingCancel.js";
 import "./components/Buildings/BuildingDetails.js";
 import "./components/Buildings/PolygonOverlay.js";
+import { getPolygonById} from "./polygons/getPolygonById.js";
+import { deletePolygon} from "./polygons/deletePolygon.js";
+import { getPolygons} from "./polygons/getPolygons.js";
+import { savePolygon} from "./polygons/savePolygon.js";
+import { updatePolygonHeight} from "./polygons/updatePolygonHeight.js";
+import { overlapDetector, inSpoordok} from "./polygons/overlapDetector.js";
 
 window.Cesium = Cesium;
 window.onload = setup;
@@ -289,7 +295,7 @@ function setupInputActions() {
         const Height = height;
 
         //This is where the cursor currently is, and so it does not belong to the final shape.
-        activeShapePoints.pop();
+        const last = activeShapePoints.pop();
 
         /*
          Creates a shallow copy of the polygon's positions.
@@ -301,6 +307,20 @@ function setupInputActions() {
         // Only generate the road when drawing is finished.
         if (type === "Wegen") {
             finalPositions = polygonManager.makeRoad(finalPositions);
+        }
+
+        //only allows building in spoordok
+        const inSpoordokArea = inSpoordok(activeShape, viewer)
+        if(!inSpoordokArea) {
+            activeShapePoints.push(last);
+            return;
+        }
+
+        //checks if something is already there
+        const occupied = overlapDetector(activeShape, viewer);
+        if (occupied) {
+            activeShapePoints.push(last);
+            return;
         }
 
         // Remove the dynamic drawing
