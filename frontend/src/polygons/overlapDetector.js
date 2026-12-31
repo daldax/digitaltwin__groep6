@@ -160,6 +160,7 @@ export function overlapDetector(newPolygon, viewer) {
 }
 
 //checks if something is drawn in spoordok. returns true if thats the case
+//this checks if its entirely in there
 export function inSpoordok(newPolygon, viewer) {
     const entities = viewer.entities.values;
 
