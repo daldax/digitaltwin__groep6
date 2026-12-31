@@ -37,11 +37,11 @@ class SideBar extends HTMLElement {
 </div>
 `;
 
-
         const button = this.querySelector("[data-side-bar-button]");
         const panel = this.querySelector("[data-panel]");
         const arrow = this.querySelector("[data-arrow]");
 
+        //checks if button has been clicked if so it opens the panel or hide the panel
         button.addEventListener("click", () => {
             this.isOpen = !this.isOpen;
             panel.classList.toggle("hidden");
