@@ -116,16 +116,8 @@ async function loadModels() {
 
             const option = document.createElement("option");
 
-            const location = model.server === "local"
-                ? "Laptop"
-                : "Desktop";
-
-            option.value = JSON.stringify({
-                model: model.name,
-                server: model.server
-            });
-
-            option.textContent = `${model.name} — ${location}`;
+            option.value = model.name;
+            option.textContent = model.name;
 
             modelSelect.appendChild(option);
         }
@@ -179,10 +171,7 @@ chatForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const selectedModel = JSON.parse(selectedValue);
-
-    const model = selectedModel.model;
-    const server = selectedModel.server;
+    const model = selectedValue;
 
     // Display the user's message
     addMessage("You", message);
@@ -214,8 +203,7 @@ chatForm.addEventListener("submit", async (event) => {
             // Serialize JavaScript object into JSON
             body: JSON.stringify({
                 model: model,
-                message: message,
-                server: server
+                message: message
             })
         });
 

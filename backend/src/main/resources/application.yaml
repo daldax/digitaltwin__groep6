@@ -9,8 +9,12 @@ spring:
     show-sql: true
     hibernate:
       ddl-auto: create-drop
-
-# the port that ollama is running from
-ollama:
-  base-url: ${OLLAMA_BASE_URL:http://localhost:11435}
-  remote-url: ${OLLAMA_REMOTE_URL}
+  ai:
+    model:
+      chat: ollama # ChatClient will now use ollama
+    ollama:
+      base-url: ${OLLAMA_BASE_URL}
+      init:
+        pull-model-strategy: never # Don't pull models via spring boot, manually pull instead to prevent accidental download
+      chat:
+        model: ${SPRING_AI_MODEL}

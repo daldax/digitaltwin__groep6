@@ -1,9 +1,10 @@
 
 package com.digitaltwin_test2.controllers;
 
+import com.digitaltwin_test2.DTO.OllamaModelsResponse;
 import com.digitaltwin_test2.service.AiService;
 import com.digitaltwin_test2.DTO.ChatRequest;
-
+import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,8 +28,14 @@ public class AiController {
             value = "/models",
             produces = "application/json"
     )
-    public Map<String, List<AiService.ModelOption>> getModels() {
-        return aiService.getModels();
+    public OllamaModelsResponse getAvailableModels() {
+        List<OllamaModelsResponse.Model> models =
+                aiService.getAvailableModels()
+                .stream()
+                .map(m -> new OllamaModelsResponse.Model(m.name()))
+                .toList();
+
+        return new OllamaModelsResponse(models);
     }
 
     // Send a message to the selected server
@@ -43,8 +50,7 @@ public class AiController {
 
         String answer = aiService.chat(
                 request.model(),
-                request.message(),
-                request.server()
+                request.message()
         );
 
         return Map.of("message", answer);
