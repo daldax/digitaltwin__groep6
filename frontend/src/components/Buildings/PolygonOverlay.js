@@ -26,14 +26,14 @@ class PolygonOverlay extends HTMLElement {
 
                 <button class="polygon-toggle"
                     id="polygon_button"
-                    aria-expanded="true"
+                    aria-expanded="false"
                     type="button">
 
                     <span>Polygon information</span>
                     <span class="arrow">▼</span>
                 </button>
 
-                <div class="polygon-panel" id="polygon_panel">
+                <div class="polygon-panel" id="polygon_panel" hidden>
 
                     <div class="polygon-heading">
                         Polygon type

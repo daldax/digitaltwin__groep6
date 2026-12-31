@@ -2,25 +2,25 @@
 responsible for the styling of the building panel
 */
 .building-overlay {
-    position: fixed;
-    top: 16px;
-    left: 16px;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
     z-index: 50;
     width: fit-content;
-    max-width: calc(100vw - 32px);
-    font-family: sans-serif;
-    color: #edffff;
+    max-width: 100%;
 }
 
 .cancel_overlay {
-    position: fixed;
-    top: 16px;
-    left: 170px;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
     z-index: 50;
     width: fit-content;
-    max-width: calc(100vw - 32px);
-    font-family: sans-serif;
-    color: #edffff;
+    max-width: 100%;
 }
 
 .cancel_button {

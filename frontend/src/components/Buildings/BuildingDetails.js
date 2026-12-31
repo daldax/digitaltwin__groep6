@@ -49,14 +49,6 @@ class BuildingDetails extends HTMLElement {
         this.innerHTML = `
             <div class="building-details-overlay">
 
-                <button class="building-details-toggle" id="building_button" type="button"
-                    aria-expanded="false" aria-controls="building_panel">
-                    <span>Building settings</span>
-                    <span class="building-details-arrow">▼</span>
-                </button>
-
-                <div class="building-details-panel" id="building_panel" hidden>
-
                     <div class="building-details-input-container">
 
                         <label for="minimum_height">
@@ -65,32 +57,10 @@ class BuildingDetails extends HTMLElement {
 
                         <input type="number" id="minimum_height" name="minimum_height" min="1" max="100" step="1" value="1">
                     </div>
-
-                    <button type="button" class="building-details-placeholder" id="placeholder_button" >
-                        Placeholder
-                    </button>
-                </div>
             </div>
         `;
 
-        this.buildingButton = this.querySelector("#building_button");
-
-        this.buildingPanel = this.querySelector("#building_panel");
-
         this.heightInput = this.querySelector("#minimum_height");
-
-        this.buildingButton.addEventListener("click", () => {
-
-            this.isOpen = !this.isOpen;
-
-            this.buildingPanel.hidden = !this.isOpen;
-
-            this.buildingButton.setAttribute(
-                "aria-expanded",
-                String(this.isOpen)
-            );
-
-        });
 
         //for changes to building height
         this.heightInput.addEventListener(

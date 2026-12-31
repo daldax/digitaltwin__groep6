@@ -1,5 +1,8 @@
 // webcompentent documentation used: https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements
 // https://javascript.info/custom-elements
+
+import "/src/components/Buildings/Styling/TemporaryBuildingSidebarSectionStyle.css";
+
 class TemporaryBuildingSidebarSection extends HTMLElement {
     constructor() {
         super();
@@ -11,19 +14,21 @@ class TemporaryBuildingSidebarSection extends HTMLElement {
     // this is the explanation of connectedCallback() from the documenation mentioned earlier
     connectedCallback() {
         this.innerHTML = `
-<br>
+        <br>
         <div class="space-y-4">
             <h2 class="text-2xl font-bold">
                 <button data-buildings-button class="cursor-pointer" type="button">Buildings</button>
             </h2>
 
-            <div data-buildings-inhoud class="space-y-4">
-                <section>
-                    <h3 class="text-lg font-semibold mb-2">Voorbeeld</h3>
-                    <div>
-
-                    </div>
-                </section>
+            <div class="flex flex-row gap-4">
+                <div data-buildings-inhoud class="flex flex-col gap-4 flex-1">
+                    <building-panel></building-panel>
+                    <cancel-button></cancel-button>
+                    <building-details></building-details>
+                </div>
+                <div class="flex-1">
+                    <polygon-overlay></polygon-overlay>
+                </div>
             </div>
         </div>
         `;

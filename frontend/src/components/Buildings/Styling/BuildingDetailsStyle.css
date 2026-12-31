@@ -1,14 +1,14 @@
 /* Building Details menu separate styling to avoid affecting other pages. */
 
 .building-details-overlay {
-    position: fixed;
-    bottom: 128px;
-    left: 16px;
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    right: auto;
     z-index: 50;
     width: fit-content;
-    max-width: calc(100vw - 32px);
-    font-family: sans-serif;
-    color: #edffff;
+    max-width: 100%;
 }
 
 .building-details-toggle {
