@@ -1,7 +1,9 @@
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { PolygonManager } from './polygons/PolygonManager.js';
+import "./components/sidebar/SideBar.js";
 import "./components/statistieken/StatistiekenPaneel.js";
+import "./components/Buildings/TemporaryBuildingSidebarSection.js";
 import "./components/Buildings/BuildingOverlay.js";
 import "./components/Buildings/BuildingCancel.js";
 import "./components/Buildings/BuildingDetails.js";
@@ -63,6 +65,14 @@ function setup() {
         selectionIndicator: false,
         shadows: true,
         shouldAnimate: true,
+        // added these to remove more of the "useless" cesium ui
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        navigationHelpButton: false,
+        animation: false,
+        timeline: false,
+        fullscreenButton: false,
     });
 
     viewer.imageryLayers.removeAll();
