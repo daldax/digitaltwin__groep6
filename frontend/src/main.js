@@ -58,6 +58,14 @@ function setup() {
         selectionIndicator: false,
         shadows: true,
         shouldAnimate: true,
+        // added these to remove more of the "useless" cesium ui
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        navigationHelpButton: false,
+        animation: false,
+        timeline: false,
+        fullscreenButton: false,
     });
 
     viewer.imageryLayers.removeAll();

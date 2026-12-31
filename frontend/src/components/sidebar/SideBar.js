@@ -1,5 +1,4 @@
 class SideBar extends HTMLElement {
-    isOpen = false;
     buttonPosition = null;
 
     constructor() {
@@ -43,7 +42,6 @@ class SideBar extends HTMLElement {
 
         //checks if button has been clicked if so it opens the panel or hide the panel
         button.addEventListener("click", () => {
-            this.isOpen = !this.isOpen;
             panel.classList.toggle("hidden");
             arrow.classList.toggle("rotate-180");
         });
