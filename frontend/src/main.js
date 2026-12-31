@@ -3,6 +3,7 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import { PolygonManager } from './polygons/PolygonManager.js';
 import "./components/sidebar/SideBar.js";
 import "./components/statistieken/StatistiekenPaneel.js";
+import "./components/Buildings/TemporaryBuildingSidebarSection.js";
 import "./components/Buildings/BuildingOverlay.js";
 import "./components/Buildings/BuildingCancel.js";
 import "./components/Buildings/BuildingDetails.js";
