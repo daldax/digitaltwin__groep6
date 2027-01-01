@@ -1,6 +1,6 @@
 package com.digitaltwin_test2.DTO;
 
-public record ChatRequest(
+public record ChatRequestDTO(
         String model,
         String message
 ) {

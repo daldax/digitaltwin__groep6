@@ -1,7 +1,10 @@
 
 package com.digitaltwin_test2.service;
 
+import com.digitaltwin_test2.Exception.ChatResponseNoResult;
+import com.digitaltwin_test2.Exception.ModelNotAvailableException;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -10,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 import java.util.List;
@@ -38,30 +42,49 @@ public class AiService {
                 .models();
     }
 
+    public Boolean isModelAvailable(String model){
+        List<String> modelNames = getAvailableModels().stream()
+                .map(OllamaApi.Model::name)
+                .toList();
+
+        return modelNames.contains(model);
+    }
+
 
     // ==========================================
     // SEND AI CHAT MESSAGE
     // ==========================================
 
-    public String chat(
+    public ChatResponse chat(
             @Value("${spring.ai.ollama.chat.model}") String model,
             String message
-    ) {
+    ) throws ModelNotAvailableException, ChatResponseNoResult {
+        if(!isModelAvailable(model)){
+            throw new ModelNotAvailableException("Given model [" + model + "] is not available from ollama.");
+        }
+
+        // TODO bjorn: append saved conversation from db to message so the LLM has context of previous messages in the conversation
+        // TODO bjorn: in the frontend you could perhaps add a clear conversation button
 
         OllamaChatOptions runtimeOptions = OllamaChatOptions.builder()
                 .model(model)
                 .build();
-
-        // TODO bjorn: append saved conversation from db to message so the LLM has context of previous messages in the conversation
-        // TODO bjorn: in the frontend you could perhaps add a clear conversation button
 
         Prompt prompt = new Prompt(
                 message,
                 runtimeOptions
         );
 
-        return chatClient.prompt(prompt)
+        ChatResponse response = chatClient.prompt(prompt)
                 .call()
-                .content();
+                .chatResponse();
+
+        // Check if AI responded
+        // Note: an empty response is still seen as a response
+        if(response.getResult() == null){
+            throw new ChatResponseNoResult("There was no response generated.");
+        }
+
+        return response;
     }
 }
